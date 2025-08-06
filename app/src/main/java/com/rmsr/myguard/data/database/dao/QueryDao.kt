@@ -13,8 +13,6 @@ import java.util.*
 @Dao
 abstract class QueryDao {
 
-    private val query = QueryEntity.SCHEMA
-
     @Insert(onConflict = OnConflictStrategy.IGNORE)
     protected abstract fun insert(queryEntity: QueryEntity): Single<Long>
 
@@ -53,15 +51,15 @@ abstract class QueryDao {
     protected abstract fun update(queryEntity: QueryEntity): Completable
 
     @Suppress("not used.")
-    @Query("UPDATE ${query.TABLE_NAME} SET ${query.HINT} =:hint WHERE ${query.ID} =:queryId")
+    @Query("UPDATE ${QueryEntity.SCHEMA.TABLE_NAME} SET ${QueryEntity.SCHEMA.HINT} =:hint WHERE ${QueryEntity.SCHEMA.ID} =:queryId")
     abstract fun updateQueryHint(queryId: Long, hint: String?): Completable
 
-    @Query("SELECT ${query.ID} FROM ${query.TABLE_NAME} WHERE ${query.UUID} = :queryUUID")
+    @Query("SELECT ${QueryEntity.SCHEMA.ID} FROM ${QueryEntity.SCHEMA.TABLE_NAME} WHERE ${QueryEntity.SCHEMA.UUID} = :queryUUID")
     abstract fun getQueryId(queryUUID: UUID): Maybe<Long>
 
-    @Query("SELECT * FROM ${query.TABLE_NAME} WHERE ${query.UUID} = :queryUUID")
+    @Query("SELECT * FROM ${QueryEntity.SCHEMA.TABLE_NAME} WHERE ${QueryEntity.SCHEMA.UUID} = :queryUUID")
     abstract fun getQuery(queryUUID: UUID): Maybe<QueryEntity>
 
-    @Query("SELECT * FROM ${query.TABLE_NAME} WHERE ${query.ID} = :queryId")
+    @Query("SELECT * FROM ${QueryEntity.SCHEMA.TABLE_NAME} WHERE ${QueryEntity.SCHEMA.ID} = :queryId")
     abstract fun getQuery(queryId: Long): Maybe<QueryEntity>
 }

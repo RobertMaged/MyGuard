@@ -32,9 +32,9 @@
             app:title="@string/settings_schedules_scan_interval" />
 
         <SwitchPreference
-            android:summaryOff="@string/settings_new_leaks_only_switch_summary_off"
             app:defaultValue="false"
             app:key="NOTIFY_ON_NEW_LEAKS_ONLY"
+            android:summaryOff="@string/settings_new_leaks_only_switch_summary_off"
             app:summaryOn="@string/settings_new_leaks_only_switch_summary_on"
             app:title="@string/settings_new_leaks_only_switch_title" />
 

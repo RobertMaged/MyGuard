@@ -7,8 +7,7 @@ import com.rmsr.myguard.data.database.entity.ScanSessionEntity
 import com.rmsr.myguard.data.database.entity.ScheduleEntity
 
 @Entity(
-    tableName = SessionScheduleXRef.SCHEMA.TABLE_NAME,
-    primaryKeys = [SessionScheduleXRef.SCHEMA.SESSION_ID, SessionScheduleXRef.SCHEMA.SCHEDULE_ID],
+    tableName = SessionScheduleXRef.SCHEMA.TABLE_NAME, primaryKeys = [SessionScheduleXRef.SCHEMA.SESSION_ID, SessionScheduleXRef.SCHEMA.SCHEDULE_ID],
     foreignKeys = [
         ForeignKey(
             entity = ScanSessionEntity::class,
@@ -30,7 +29,7 @@ data class SessionScheduleXRef(
 
     @ColumnInfo(name = SCHEMA.SCHEDULE_ID)
     val scheduleId: Long
-) {
+){
     object SCHEMA {
         const val TABLE_NAME = "scan_schedule_xref"
         private const val PREFIX = "scn_x_sch__"

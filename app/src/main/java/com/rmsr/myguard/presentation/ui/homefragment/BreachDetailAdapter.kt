@@ -19,8 +19,7 @@ import javax.inject.Inject
 
 @Deprecated("")
 @FragmentScoped
-class BreachDetailAdapter @Inject constructor(@ActivityContext val mContext: Context) :
-    RecyclerView.Adapter<BreachDetailAdapter.DetailBreachHolder>() {
+class BreachDetailAdapter @Inject constructor(@ActivityContext val mContext: Context) : RecyclerView.Adapter<BreachDetailAdapter.DetailBreachHolder>() {
 
     private var mBreaches: List<BreachDetailView> = listOf()
     lateinit var itemBinding: BreachListItemBinding
@@ -56,8 +55,7 @@ class BreachDetailAdapter @Inject constructor(@ActivityContext val mContext: Con
     }
 
 
-    inner class DetailBreachHolder(private val mBinding: BreachListItemBinding) :
-        RecyclerView.ViewHolder(mBinding.root) {
+    inner class DetailBreachHolder(private val mBinding: BreachListItemBinding) : RecyclerView.ViewHolder(mBinding.root) {
 
         @RequiresApi(Build.VERSION_CODES.N)
         fun bind(currBreach: BreachDetailView) {
@@ -71,14 +69,11 @@ class BreachDetailAdapter @Inject constructor(@ActivityContext val mContext: Con
                 String.format(mContext.getString(R.string.breach_date), currBreach.breachDate)
             mBinding.listItemCompromisedData.text =
                 String.format(mContext.getString(R.string.compromised_data), currBreach.dataClasses)
-            mBinding.listItemBreachDescription.text = Html.fromHtml(
-                String.format(mContext.getString(R.string.description), currBreach.description),
-                Html.FROM_HTML_SEPARATOR_LINE_BREAK_BLOCKQUOTE
-            )
+            mBinding.listItemBreachDescription.text = Html.fromHtml(String.format(mContext.getString(R.string.description), currBreach.description),
+                Html.FROM_HTML_SEPARATOR_LINE_BREAK_BLOCKQUOTE)
             mBinding.listItemBreachDescription.movementMethod = LinkMovementMethod.getInstance()
 
-            mBinding.expandedInfo.visibility =
-                if (currBreach.isInfoExpanded) View.VISIBLE else View.GONE
+            mBinding.expandedInfo.visibility = if(currBreach.isInfoExpanded) View.VISIBLE else View.GONE
         }
 
         fun changeVisibility(currBreach: BreachDetailView) {

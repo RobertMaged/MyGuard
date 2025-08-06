@@ -8,15 +8,18 @@ import com.rmsr.myguard.domain.usecase.ObserveConnectionStateUseCase
 import com.rmsr.myguard.domain.usecase.settings.InitAppFirstTimeAfterUpdateUseCase
 import com.rmsr.myguard.domain.usecase.settings.InitAppFirstTimeEverUseCase
 import com.rmsr.myguard.domain.utils.NetworkStatus
+import com.rmsr.myguard.domain.utils.SyncManager
 import com.rmsr.myguard.presentation.util.AppNotificationsChannelsManager
 import com.rmsr.myguard.presentation.workers.ScheduleWorker
-import com.rmsr.myguard.utils.MyLog
 import dagger.hilt.android.lifecycle.HiltViewModel
 import dagger.hilt.android.qualifiers.ApplicationContext
+import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.stateIn
+import kotlinx.coroutines.launch
 import kotlinx.coroutines.rx3.asFlow
+import timber.log.Timber
 import javax.inject.Inject
 
 @HiltViewModel
@@ -25,7 +28,9 @@ class MainActivityViewModel @Inject constructor(
     @ApplicationContext context: Context,
     private val firstTimeUseCase: InitAppFirstTimeEverUseCase,
     private val firstTimeAfterUpdateUseCase: InitAppFirstTimeAfterUpdateUseCase,
-    private val appNotificationsManager: dagger.Lazy<AppNotificationsChannelsManager>
+    private val appNotificationsManager: dagger.Lazy<AppNotificationsChannelsManager>,
+    private val lazyWorkManager: dagger.Lazy<WorkManager>,
+    private val syncManager: SyncManager
 ) : ViewModel() {
     val connectionState: StateFlow<NetworkStatus> = connectionMonitor.invoke()
         .asFlow()
@@ -36,32 +41,33 @@ class MainActivityViewModel @Inject constructor(
         )
 
     init {
-        appFirstTimeInit(context)
+        viewModelScope.launch{
+            delay(100)
+            appFirstTimeInit(context)
+            syncManager.requestSync(expedited = true)
+        }
     }
 
     private fun appFirstTimeInit(context: Context) {
-        val info = WorkManager.getInstance(context).getWorkInfosForUniqueWork("periodicLoopWork")
-        MyLog.d(TAG, info.get().toString())
-
         firstTimeUseCase.invoke {
-            MyLog.d(TAG, "initializing First time")
+            Timber.d("Initializing app First time")
 
-            ScheduleWorker.enqueuePeriodicWorkRequest(WorkManager.getInstance(context))
+            ScheduleWorker.enqueuePeriodicWorkRequestCancelingCurrentIfExist(lazyWorkManager.get())
 
             return@invoke true
         }
 
         firstTimeAfterUpdateUseCase.invoke {
-            MyLog.d(TAG, "initializing after updates")
+            Timber.d("Initializing app after new update")
 
-            appNotificationsManager.get().initAll(context)
 
             return@invoke true
         }
+            appNotificationsManager.get().initAll(context)
     }
 
 
     companion object {
-        private const val TAG = "Rob_MainViewModel"
+        private const val TAG = "MainViewModel"
     }
 }

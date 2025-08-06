@@ -1,5 +1,4 @@
 /build
-
-/src/authDebug/java/com/rmsr/myguard/data/remote/Fire.kt
-/src/release/java/com/rmsr/myguard/data/remote/Fire.kt
+app/src/main/java/com/android/myguard/workers/SampleWorker.kt
+/src/main/java/com/rmsr/myguard/presentation/workers/NotificationReceiver.kt
 /google-services.json

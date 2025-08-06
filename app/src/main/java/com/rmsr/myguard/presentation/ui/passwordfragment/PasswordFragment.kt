@@ -16,8 +16,8 @@ import androidx.core.widget.addTextChangedListener
 import androidx.fragment.app.Fragment
 import androidx.fragment.app.viewModels
 import androidx.lifecycle.Lifecycle
+import androidx.lifecycle.flowWithLifecycle
 import androidx.lifecycle.lifecycleScope
-import androidx.lifecycle.repeatOnLifecycle
 import com.google.android.material.button.MaterialButton
 import com.google.android.material.color.MaterialColors
 import com.google.android.material.textfield.TextInputLayout
@@ -78,27 +78,26 @@ class PasswordFragment : Fragment() {
         )
 
 
-        lifecycleScope.launch {
-            repeatOnLifecycle(Lifecycle.State.RESUMED) {
-
-
-                viewModel.uiState.collect {
+        viewLifecycleOwner.lifecycleScope.launch {
+            viewModel.uiState
+                .flowWithLifecycle(viewLifecycleOwner.lifecycle, Lifecycle.State.RESUMED)
+                .collect {
                     it.errorMessages.firstOrNull()?.let {
                         displayError(it.msg.asString(requireContext()))
                         viewModel.userMessageShown(it.id)
                     }
 
                     refreshProgressbarState(it.isLoading)
-                    if (it.isResultReady) {
+
+                    if (it.isResultReady)
                         displayResultFromObserver(
                             resultText = makeResultText(it.passwordLeaksCount),
                             resultBackgroundDrawable = makeResultBackground(it.passwordLeaksCount),
                             resultBackgroundColor = makeResultBackgroundTint(it.passwordLeaksCount)
                         )
-                    }
-                }
 
             }
+
         }
     }
 
@@ -152,6 +151,7 @@ class PasswordFragment : Fragment() {
     }
 
 
+
     /**
      * Show or hide progress bar on Submit button.
      *
@@ -170,7 +170,7 @@ class PasswordFragment : Fragment() {
         } else {
             progressBar.visibility = View.GONE
             submitButton.setTextColor(
-                MaterialColors.getColor(requireView(), R.attr.colorOnPrimary)
+                MaterialColors.getColor(requireView(), com.google.android.material.R.attr.colorOnPrimary)
             )
         }
     }
@@ -197,6 +197,8 @@ class PasswordFragment : Fragment() {
             animateResult()
         }
     }
+
+
 
 
     /**

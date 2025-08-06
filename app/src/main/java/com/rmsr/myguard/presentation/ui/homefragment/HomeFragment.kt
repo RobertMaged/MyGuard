@@ -49,6 +49,7 @@ class HomeFragment : Fragment() {
     private val mResultAdapter get() = _resultAdapter!!
 
 
+
     override fun onCreateView(
         inflater: LayoutInflater, container: ViewGroup?,
         savedInstanceState: Bundle?
@@ -112,8 +113,8 @@ class HomeFragment : Fragment() {
 
         initSortByGroupButtons(onSortChange = viewModel::setSort)
 
-        lifecycleScope.launch {
-            repeatOnLifecycle(Lifecycle.State.STARTED) {
+        viewLifecycleOwner.lifecycleScope.launch {
+            viewLifecycleOwner.repeatOnLifecycle(Lifecycle.State.STARTED) {
                 val context = requireContext()
                 launch {
                     viewModel.uiState.onEach {
@@ -178,7 +179,7 @@ class HomeFragment : Fragment() {
             progressBar.visibility = View.GONE
             submitButton.isClickable = true
             submitButton.setTextColor(
-                MaterialColors.getColor(requireView(), R.attr.colorOnPrimary)
+                MaterialColors.getColor(requireView(), com.google.android.material.R.attr.colorOnPrimary)
             )
         }
     }
@@ -320,6 +321,7 @@ class HomeFragment : Fragment() {
     }
 
 
+
     /**
      * Update All hints and info massages when user select different category.
      *
@@ -332,7 +334,6 @@ class HomeFragment : Fragment() {
         homeBinding.homeSearchInputLayout.editText?.inputType = inputType
 
     }
-
     /**
      * Show toast with an error message.
      *

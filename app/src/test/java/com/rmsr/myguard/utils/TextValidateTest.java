@@ -1,15 +1,18 @@
 package com.rmsr.myguard.utils;
 
-import static org.junit.Assert.assertArrayEquals;
+import static com.google.common.truth.Truth.assertWithMessage;
 import static org.junit.Assert.assertEquals;
 
+import com.rmsr.myguard.domain.entity.SearchQuery;
+import com.rmsr.myguard.domain.entity.SearchQueryKt;
+
 import org.junit.Ignore;
+import org.junit.Test;
 
 import java.util.ArrayList;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
-import java.util.Stack;
 import java.util.regex.Matcher;
 import java.util.regex.Pattern;
 
@@ -22,6 +25,183 @@ public class TextValidateTest {
     Matcher matcher = pattern.matcher("");
 
     String[] split;
+
+    public String getPasswordsTest(String password) {
+
+        String first5Hash = password.substring(0, 5);
+        String first5 = password.substring(0, 5);
+        String restOfHash = password.substring(5);
+        //Log.d(TAG, "getPasswords: First 5 is: " + first5Hash);
+        return restOfHash;
+    }
+
+    private static void log(String msg) {
+        System.out.println(System.currentTimeMillis() + ": " + Thread.currentThread().getName() + ": " + msg);
+    }
+
+    private static void threadSleep(long time) {
+        try {
+            Thread.sleep(time);
+        } catch (InterruptedException e) {
+            e.printStackTrace();
+        }
+    }
+
+
+    public void timeStamp() {
+        final boolean[] connection = {false};
+//       MutableLiveData<Boolean> connection = new MutableLiveData<>(false);
+
+        Observable.range(0, 10)
+                .subscribeOn(Schedulers.io())
+                .map(it -> {
+                            threadSleep(2000);
+                            connection[0] = !connection[0];
+                            return connection;
+                        }
+                ).subscribe(next -> log("Connection state= " + next[0]));
+
+        Observable.just(connection)
+                .subscribeOn(Schedulers.io())
+                .subscribe(next -> log("Observe connection=:" + next[0]));
+
+
+//        MyLog.d("Start");
+//        Observable.just(1, 2, 3)
+//                .observeOn(Schedulers.io())
+//                .delay(1, TimeUnit.SECONDS)
+//                .doOnSubscribe(disposable -> MyLog.d("Subscribed"))
+//               // .delaySubscription(3, TimeUnit.SECONDS, Schedulers.io())
+//                .subscribe(success -> MyLog.d(success+""), error -> MyLog.d(error.getMessage()));
+
+        threadSleep(15000);
+    }
+
+    //    @Test
+    public void getPasswordsTest() {
+        //getPasswordsTest("12325801232580");
+
+
+//        Map<String, String> map = Arrays.stream(api.split("\\n"))
+//                .map(s -> s.split(":"))
+//                .collect(Collectors.toMap(new Function<String[], String>() {
+//                    @Override
+//                    public String apply(String[] s) {
+//                        return s[0].trim();
+//                    }
+//                }, new Function<String[], String>() {
+//                    @Override
+//                    public String apply(String[] s) {
+//                        if (s.length > 1)
+//                            return s[1].trim();
+//                        else
+//                            return "0";
+//                    }
+//                }));
+
+        Map<String, String> map = new HashMap<String, String>();
+        String[] lineSplit = apiPasswordResponse.split("\\n");
+
+        for (String s : lineSplit) {
+            String[] colonSplit = s.split(":");
+
+            String hash = colonSplit[0].trim();
+
+            String number = "0";
+            if (colonSplit.length > 1) {
+                number = colonSplit[1].trim();
+            }
+
+            map.put(hash, number);
+        }
+
+        String t = map.get("28654ED18D4AED364AA0E4900EDFF076726");
+
+        assertEquals("4", map.get("28654ED18D4AED364AA0E4900EDFF076726"));
+    }
+
+    private record MyPhone(SearchQuery.Phone number, boolean isConsideredValid) {
+        public MyPhone(String number, boolean isConsideredValid) {
+            this(new SearchQuery.Phone(number, null), isConsideredValid);
+        }
+
+        public static List<MyPhone> getDummyPhones() {
+            List<MyPhone> phones = new ArrayList<>();
+            phones.add(new MyPhone("01148806746", true));
+            phones.add(new MyPhone("201148806746", false));
+            phones.add(new MyPhone("30148806746", false));
+            phones.add(new MyPhone("20114880676", false));
+            phones.add(new MyPhone("01248806746", true));
+            phones.add(new MyPhone("201248806746", false));
+            phones.add(new MyPhone("01048806746", true));
+            phones.add(new MyPhone("301148806746", false));
+            phones.add(new MyPhone("01598753987", true));
+            phones.add(new MyPhone("201598753987", false));
+            phones.add(new MyPhone("201698753987", false));
+            phones.add(new MyPhone("01698753987", false));
+            phones.add(new MyPhone("01098753987", true));
+            phones.add(new MyPhone("01098753987", true));
+            phones.add(new MyPhone("0109875397", false));
+            phones.add(new MyPhone("0149875397", false));
+
+            return phones;
+        }
+    }
+
+    @Test
+    public void validPhoneTest() {
+
+        final var phones = MyPhone.getDummyPhones();
+
+        for (MyPhone phone : phones) {
+            assertWithMessage(phone.number.getQuery()).that(phone.isConsideredValid).isEqualTo(phone.number.isValid());
+        }
+    }
+
+    @Test
+    public void validEGPhoneTest() {
+
+        final var phones = MyPhone.getDummyPhones();
+
+        for (MyPhone phone : phones) {
+            Boolean isValid = SearchQueryKt.isValidEGPhoneNumber(phone.number);
+            assertEquals(phone.isConsideredValid, isValid);
+        }
+    }
+
+    //    @Test
+    public void validEmailTest() {
+
+        List<String> mailT = new ArrayList<>();
+        mailT.add("xcdfe888@gmail.com");
+        mailT.add("sla,d;alsd,");
+        mailT.add("ssjdfn@dkmfdlkf");
+        mailT.add("mofjfks/ds@gmail.com");
+        mailT.add("rrnsmrw@yahoo.om");
+
+        for (String item : mailT) {
+            if (validMail(item))
+                System.out.println(item + " , is valid");
+            else
+                System.out.println(item + " , not valid");
+        }
+
+        //assertEquals("4",);
+    }
+
+    private boolean validMail(String email) {
+        String emailRegex = "^[a-zA-Z0-9_+&*-]+(?:\\." +
+                "[a-zA-Z0-9_+&*-]+)*@" +
+                "(?:[a-zA-Z0-9-]+\\.)+[a-z" +
+                "A-Z]{2,7}$";
+
+        Pattern pat = Pattern.compile(emailRegex);
+        if (email == null)
+            return false;
+        return pat.matcher(email).matches();
+    }
+
+
     String apiPasswordResponse = "00487B695AFF4CCDBDAA547A5301EF5B810:2\n" +
             "    00727778DA2BBDA429A2F4CB3546D4E804F:5\n" +
             "    00757D1248940F19DD74FAA1EA3EF3B5607:4\n" +
@@ -230,217 +410,4 @@ public class TextValidateTest {
             "    28CA33A7A97A650084FEF009E5E29A93591:2\n" +
             "    29E79FBE5F2557DCBA8E470D7864FA6C149:2\n" +
             "    29EAEF7";
-
-    private static void log(String msg) {
-        System.out.println(System.currentTimeMillis() + ": " + Thread.currentThread().getName() + ": " + msg);
-    }
-
-    private static void threadSleep(long time) {
-        try {
-            Thread.sleep(time);
-        } catch (InterruptedException e) {
-            e.printStackTrace();
-        }
-    }
-
-    public String getPasswordsTest(String password) {
-
-        String first5Hash = password.substring(0, 5);
-        String first5 = password.substring(0, 5);
-        String restOfHash = password.substring(5);
-        //Log.d(TAG, "getPasswords: First 5 is: " + first5Hash);
-        return restOfHash;
-    }
-
-    public void timeStamp() {
-        final boolean[] connection = {false};
-//       MutableLiveData<Boolean> connection = new MutableLiveData<>(false);
-
-        Observable.range(0, 10)
-                .subscribeOn(Schedulers.io())
-                .map(it -> {
-                            threadSleep(2000);
-                            connection[0] = !connection[0];
-                            return connection;
-                        }
-                ).subscribe(next -> log("Connection state= " + next[0]));
-
-        Observable.just(connection)
-                .subscribeOn(Schedulers.io())
-                .subscribe(next -> log("Observe connection=:" + next[0]));
-
-
-//        MyLog.d("Start");
-//        Observable.just(1, 2, 3)
-//                .observeOn(Schedulers.io())
-//                .delay(1, TimeUnit.SECONDS)
-//                .doOnSubscribe(disposable -> MyLog.d("Subscribed"))
-//               // .delaySubscription(3, TimeUnit.SECONDS, Schedulers.io())
-//                .subscribe(success -> MyLog.d(success+""), error -> MyLog.d(error.getMessage()));
-
-        threadSleep(15000);
-    }
-
-    //    @Test
-    public void getPasswordsTest() {
-        //getPasswordsTest("12325801232580");
-
-
-//        Map<String, String> map = Arrays.stream(api.split("\\n"))
-//                .map(s -> s.split(":"))
-//                .collect(Collectors.toMap(new Function<String[], String>() {
-//                    @Override
-//                    public String apply(String[] s) {
-//                        return s[0].trim();
-//                    }
-//                }, new Function<String[], String>() {
-//                    @Override
-//                    public String apply(String[] s) {
-//                        if (s.length > 1)
-//                            return s[1].trim();
-//                        else
-//                            return "0";
-//                    }
-//                }));
-
-        Map<String, String> map = new HashMap<String, String>();
-        String[] lineSplit = apiPasswordResponse.split("\\n");
-
-        for (String s : lineSplit) {
-            String[] colonSplit = s.split(":");
-
-            String hash = colonSplit[0].trim();
-
-            String number = "0";
-            if (colonSplit.length > 1) {
-                number = colonSplit[1].trim();
-            }
-
-            map.put(hash, number);
-        }
-
-        String t = map.get("28654ED18D4AED364AA0E4900EDFF076726");
-
-        assertEquals("4", map.get("28654ED18D4AED364AA0E4900EDFF076726"));
-    }
-
-    //    @Test
-    public void validPhoneTest() {
-        class MyPhone {
-            public String number;
-            public boolean isValid;
-
-            public MyPhone(String number, boolean isValid) {
-                this.number = number;
-                this.isValid = isValid;
-            }
-        }
-
-        List<MyPhone> phones = new ArrayList<>();
-        phones.add(new MyPhone("01144206746", false));
-        phones.add(new MyPhone("201144206746", true));
-        phones.add(new MyPhone("30144206746", false));
-        phones.add(new MyPhone("20114420676", false));
-        phones.add(new MyPhone("01244206746", false));
-        phones.add(new MyPhone("201244206746", true));
-        phones.add(new MyPhone("01044206746", false));
-        phones.add(new MyPhone("301144206746", false));
-        phones.add(new MyPhone("01598753987", false));
-        phones.add(new MyPhone("201598753987", true));
-        phones.add(new MyPhone("201698753987", false));
-        phones.add(new MyPhone("001698753987", false));
-
-        Map<String, Boolean> phones2 = new HashMap<>();
-        phones2.putIfAbsent("01144206746", false);
-        phones2.putIfAbsent("201144206746", true);
-        phones2.putIfAbsent("30144206746", false);
-        phones2.putIfAbsent("20114420676", false);
-        phones2.putIfAbsent("01244206746", false);
-
-        Stack<Boolean> result = new Stack<>();
-        Stack<Boolean> expected = new Stack<>();
-        for (MyPhone phone : phones) {
-//            result.add(TextValidate.isValidPhoneNumber(phone.number));
-            expected.add(phone.isValid);
-            //assertEquals(phone.isValid, validResult);;
-        }
-
-
-        assertArrayEquals(expected.toArray(), result.toArray());
-    }
-
-    //    @Test
-    public void validEGPhoneTest() {
-        class MyPhone {
-            public String number;
-            public boolean isValid;
-
-            public MyPhone(String number, boolean isValid) {
-                this.number = number;
-                this.isValid = isValid;
-            }
-        }
-
-        List<MyPhone> phones = new ArrayList<>();
-        phones.add(new MyPhone("01144206746", true));
-        phones.add(new MyPhone("201144206746", false));
-        phones.add(new MyPhone("30144206746", false));
-        phones.add(new MyPhone("20114420676", false));
-        phones.add(new MyPhone("01244206746", true));
-        phones.add(new MyPhone("201244206746", false));
-        phones.add(new MyPhone("01044206746", true));
-        phones.add(new MyPhone("301144206746", false));
-        phones.add(new MyPhone("01598753987", true));
-        phones.add(new MyPhone("201598753987", false));
-        phones.add(new MyPhone("201698753987", false));
-        phones.add(new MyPhone("01698753987", false));
-        phones.add(new MyPhone("01098753987", true));
-        phones.add(new MyPhone("01098753987", true));
-        phones.add(new MyPhone("0109875397", false));
-        phones.add(new MyPhone("0149875397", false));
-
-
-        Stack<Boolean> result = new Stack<>();
-        Stack<Boolean> expected = new Stack<>();
-        for (MyPhone phone : phones) {
-//            result.add(TextValidate.isValidEGPhoneNumber(phone.number));
-            expected.add(phone.isValid);
-            //assertEquals(phone.isValid, validResult);;
-        }
-
-
-        assertArrayEquals(expected.toArray(), result.toArray());
-    }
-
-    //    @Test
-    public void validEmailTest() {
-
-        List<String> mailT = new ArrayList<>();
-        mailT.add("rmsr888@gmail.com");
-        mailT.add("sla,d;alsd,");
-        mailT.add("ssjdfn@dkmfdlkf");
-        mailT.add("mofjfks/ds@gmail.com");
-        mailT.add("rrnsmrw@yahoo.om");
-
-        for (String item : mailT) {
-            if (validMail(item))
-                System.out.println(item + " , is valid");
-            else
-                System.out.println(item + " , not valid");
-        }
-
-        //assertEquals("4",);
-    }
-
-    private boolean validMail(String email) {
-        String emailRegex = "^[a-zA-Z0-9_+&*-]+(?:\\." +
-                "[a-zA-Z0-9_+&*-]+)*@" +
-                "(?:[a-zA-Z0-9-]+\\.)+[a-z" +
-                "A-Z]{2,7}$";
-
-        Pattern pat = Pattern.compile(emailRegex);
-        if (email == null)
-            return false;
-        return pat.matcher(email).matches();
-    }
 }

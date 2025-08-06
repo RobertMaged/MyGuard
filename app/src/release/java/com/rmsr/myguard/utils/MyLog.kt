@@ -1,6 +1,6 @@
 package com.rmsr.myguard.utils
 
-import android.util.Log
+import timber.log.Timber
 
 object MyLog {
 
@@ -15,8 +15,9 @@ object MyLog {
 
     @JvmStatic
     @JvmOverloads
-    fun e(tag: String?, msg: String, logThreadName: Boolean = false) {
-        Log.e(tag, msg)
+    fun e(tag: String?, msg: String, logThreadName: Boolean = false) = when {
+        tag != null -> Timber.tag(tag).e(msg)
+        else -> Timber.e(msg)
     }
 
     @JvmStatic
@@ -26,8 +27,9 @@ object MyLog {
         msg: String?,
         tr: Throwable?,
         logThreadName: Boolean = false,
-    ) {
-        Log.e(tag, msg, tr)
+    ) = when {
+        tag != null -> Timber.tag(tag).e(tr, msg)
+        else -> Timber.e(tr, msg)
     }
 
     @JvmStatic
@@ -38,7 +40,8 @@ object MyLog {
         tr: Throwable?,
         logThreadName: Boolean = false,
         throwIfDebugApp: Boolean = false,
-    ) {
-        Log.w(tag, msg, tr)
+    ) = when {
+        tag != null -> Timber.tag(tag).w(tr, msg)
+        else -> Timber.w(tr, msg)
     }
 }

@@ -7,10 +7,8 @@ import androidx.room.Index
 import androidx.room.PrimaryKey
 
 @Keep
-@Entity(
-    tableName = BreachEntity.SCHEMA.TABLE_NAME,
-    indices = [Index(value = [BreachEntity.SCHEMA.LEAK_NAME], unique = true)]
-)
+@Entity(tableName = BreachEntity.SCHEMA.TABLE_NAME,
+    indices = [Index(value = [BreachEntity.SCHEMA.LEAK_NAME], unique = true)])
 data class BreachEntity(
 
     @PrimaryKey(autoGenerate = true)

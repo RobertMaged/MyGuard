@@ -1,19 +1,18 @@
 package com.rmsr.myguard.data.repository
 
 import com.rmsr.myguard.data.remote.PasswordsRemoteDataSource
-import com.rmsr.myguard.domain.entity.errors.ErrorEntity
+import com.rmsr.myguard.domain.repository.ErrorHandler
 import com.rmsr.myguard.domain.repository.PasswordRepository
 import com.rmsr.myguard.utils.RxSchedulers
+import com.rmsr.myguard.utils.onErrorHandleWith
 import io.reactivex.rxjava3.core.Maybe
-import io.reactivex.rxjava3.core.Single
-import retrofit2.HttpException
-import java.io.IOException
 import javax.inject.Inject
 import javax.inject.Singleton
 
 @Singleton
 class PasswordRepositoryImpl @Inject constructor(
     private val passwordApi: PasswordsRemoteDataSource,
+    private val errorHandler: ErrorHandler,
     private val rxSchedulers: RxSchedulers,
 ) : PasswordRepository {
 
@@ -23,27 +22,13 @@ class PasswordRepositoryImpl @Inject constructor(
         return passwordApi.getHashSuffixes(first5hashChars = first5HashChars)
             .subscribeOn(rxSchedulers.io())
 
-            .onErrorResumeNext {
-                Single.error(
-                    when (it) {
-                        is IOException -> ErrorEntity.NoNetwork
-                        is HttpException ->
-                            ErrorEntity.ApiError(
-                                responseCode = it.code(),
-                                message = it.message(),
-                                cause = it
-                            )
-                        else -> ErrorEntity.UnKnownError(it.message ?: "Unknown password error", it)
-                    }
-                )
-            }
-
             .map { hashSuffixes: String -> getHashLeaksCount(restOfHash, hashSuffixes) }
 
             //0 means no leaks found for password hash.
             .flatMapMaybe { count ->
                 if (count > 0) Maybe.just(count) else Maybe.empty()
             }
+            .onErrorHandleWith(errorHandler)
     }
 
     private infix fun String.splitAt(inclusiveIndex: Int): Pair<String, String> {

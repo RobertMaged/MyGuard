@@ -9,8 +9,8 @@ interface ConnectionMonitor {
 }
 
 sealed class NetworkStatus {
-    object Online : NetworkStatus()
-    object Offline : NetworkStatus()
-    object Checking : NetworkStatus()
-    object VPN : NetworkStatus()
+    data object Online : NetworkStatus()
+    data object Offline : NetworkStatus()
+    data object Checking : NetworkStatus()
+    data object VPN : NetworkStatus()
 }

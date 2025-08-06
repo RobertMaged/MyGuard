@@ -12,7 +12,7 @@ import org.junit.Test
 import org.junit.runner.RunWith
 
 @RunWith(AndroidJUnit4::class)
-class BreachDetailDialogFragmentTest {
+class BreachDetailDialogFragmentTest{
 //        @Inject
 //        lateinit var mainViewModel: MainViewModel
 
@@ -21,19 +21,17 @@ class BreachDetailDialogFragmentTest {
     val activityRule = ActivityScenarioRule(MainActivity::class.java)
 
     @OptIn(ExperimentalMaterialApi::class)
-    @Before
-    fun startMainActivity() {
+    @Before fun startMainActivity(){
         val activityScenario = ActivityScenario.launch(MainActivity::class.java)
     }
 
-    @Test
-    fun testDialogFragmentUi() {
+    @Test fun testDialogFragmentUi(){
 //        with(launchFragment<BreachDetailDialogFragment>()){
 //            onFragment{ fragment ->
 //                assertThat(,"fragment.dialog).isNotNull()
 //            }
 //        }
-        val scenario = launchFragmentInContainer<BreachDetailDialogFragment>()
+        val scenario = launchFragmentInContainer<BreachDetailDialogFragment> ( )
         scenario.recreate()
     }
 }

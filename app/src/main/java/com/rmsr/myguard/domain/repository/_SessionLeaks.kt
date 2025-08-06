@@ -5,7 +5,7 @@ import com.rmsr.myguard.domain.entity.SessionId
 import io.reactivex.rxjava3.core.Maybe
 
 @Deprecated("This data is specific to Domain layer needs and should computed and gathered there.")
-interface _SessionLeaks {
+interface _SessionLeaks{
 
     /**
      * Return session breaches that user didn't notified about.

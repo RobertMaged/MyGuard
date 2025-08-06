@@ -6,7 +6,7 @@ import androidx.lifecycle.viewModelScope
 import com.rmsr.myguard.domain.entity.ScheduleId
 import com.rmsr.myguard.domain.entity.ScheduleStuff
 import com.rmsr.myguard.domain.entity.SessionId
-import com.rmsr.myguard.domain.usecase.FormatDateTimeRelativelyUseCase
+import com.rmsr.myguard.domain.usecase.FormatDateTimeRelatively
 import com.rmsr.myguard.domain.usecase.schedules.DeleteScheduleUseCase
 import com.rmsr.myguard.domain.usecase.schedules.ObserveSchedulesStuffUseCase
 import com.rmsr.myguard.domain.usecase.session.MarkSessionRespondedUseCase
@@ -17,7 +17,12 @@ import com.rmsr.myguard.presentation.util.inToast
 import com.rmsr.myguard.utils.MyLog
 import dagger.hilt.android.lifecycle.HiltViewModel
 import io.reactivex.rxjava3.disposables.CompositeDisposable
-import kotlinx.coroutines.flow.*
+import kotlinx.coroutines.flow.MutableStateFlow
+import kotlinx.coroutines.flow.SharingStarted
+import kotlinx.coroutines.flow.StateFlow
+import kotlinx.coroutines.flow.map
+import kotlinx.coroutines.flow.stateIn
+import kotlinx.coroutines.flow.update
 import javax.inject.Inject
 
 private data class SchedulesViewModelState(
@@ -44,7 +49,7 @@ private data class SchedulesViewModelState(
                     schedule = schedule.schedule,
                     newLeaksCount = schedule.leaks.notAcknowledged.count(),
                     lastLeaks = lastLeaksFormatted,
-                    date = FormatDateTimeRelativelyUseCase.invoke(schedule.lastMassageTime),
+                    date = relativeDateTimeFormatter.fromEpochMilli(schedule.lastMassageTime),
                     isItemExpanded = schedule.schedule.wrappedId == selectedScheduleId
                 )
             }
@@ -56,6 +61,10 @@ private data class SchedulesViewModelState(
             totalFoundLeaksCount = 0,//totalLeaks.count(),
             showDefaultScreen = schedules.isEmpty()
         )
+    }
+
+    private companion object{
+        val relativeDateTimeFormatter = FormatDateTimeRelatively()
     }
 }
 

@@ -41,6 +41,7 @@ class BreachDaoTest() {
     }
 
 
+
     @Test
     fun insertBreachItem() {
         val breachEntities = List(5) {
@@ -62,7 +63,7 @@ class BreachDaoTest() {
 
         val checkObserver = mBreachDao.getAllBreaches().test()
 
-        val result = breachEntities.mapIndexed { i, breach -> breach.copy(id = i + 1L) }
+        val result = breachEntities.mapIndexed { i, breach ->  breach.copy(id = i+1L)}
 
         checkObserver.assertValue(result)
     }
@@ -86,10 +87,11 @@ class BreachDaoTest() {
         val insertObserver = mBreachDao.insert(breaches = breachEntities).test()
         val checkObserver = mBreachDao.getAllBreaches().test()
 
-        val result = breachEntities.mapIndexed { i, breach -> breach.copy(id = i + 1L) }
+        val result = breachEntities.mapIndexed { i, breach ->  breach.copy(id = i+1L)}
         insertObserver
             .assertNoErrors()
-        //.assertValue(result.map { it.id })
+            //.assertValue(result.map { it.id })
+
 
 
         checkObserver.assertValue(result)
@@ -148,11 +150,11 @@ class BreachDaoTest() {
             .take(1)
             .test()
 
-        val result = breachEntities.mapIndexed { i, breach -> breach.copy(id = i + 1L) }
+        val result = breachEntities.mapIndexed { i, breach ->  breach.copy(id = i+1L)}
         checkObserver.assertNoErrors()
         checkObserver.assertComplete()
 
-        checkObserver.assertResult(result.subList(5, 9))
+        checkObserver.assertResult( result.subList(5, 9))
     }
 
     @Test
@@ -176,7 +178,7 @@ class BreachDaoTest() {
 
         val checkObserver = mBreachDao.searchBreachByDomain(breachEntities[3].domain).test()
 
-        val result = breachEntities.mapIndexed { i, breach -> breach.copy(id = i + 1L) }
+        val result = breachEntities.mapIndexed { i, breach ->  breach.copy(id = i+1L)}
         checkObserver.assertNoErrors()
         checkObserver.assertValue(result.takeLast(1))
     }
@@ -244,11 +246,11 @@ class BreachDaoTest() {
     }
 
     @Test
-    fun insertBreachIgnoredOnNamesConflict() {
+    fun insertBreachIgnoredOnNamesConflict(){
         val breachEntities = List(4) {
             BreachEntity(
-                leakName = "Test #${it + 1}",
-                createdTime = (it + 1) * 100L,
+                leakName = "Test #${it+1}",
+                createdTime = (it+1) * 100L,
                 logoPath = "no logo",
                 title = "",
                 description = "",
@@ -262,17 +264,16 @@ class BreachDaoTest() {
         var insertObserver = mBreachDao.insert(breachEntities).test()
         insertObserver.assertComplete()
 
-        val doubledBreaches = breachEntities.map { breach ->
+        val doubledBreaches = breachEntities.map{breach ->
             val newTime = breach.createdTime * 15
-            breach.copy(createdTime = newTime)
-        }
+            breach.copy(createdTime = newTime) }
 
         insertObserver = mBreachDao.insert(doubledBreaches).test()
         insertObserver.assertComplete()
 
         val afterSecondInsertObserver = mBreachDao.getAllBreaches().test()
 
-        val result = breachEntities.mapIndexed { i, breach -> breach.copy(id = i + 1L) }
+        val result = breachEntities.mapIndexed { i, breach ->  breach.copy(id = i+1L)}
         afterSecondInsertObserver.assertNoErrors()
         afterSecondInsertObserver.assertValue(result)
     }

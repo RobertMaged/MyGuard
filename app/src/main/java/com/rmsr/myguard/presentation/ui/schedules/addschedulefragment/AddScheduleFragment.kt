@@ -1,9 +1,12 @@
 package com.rmsr.myguard.presentation.ui.schedules.addschedulefragment
 
+import android.Manifest
 import android.app.Activity
 import android.content.Context
 import android.content.Intent
+import android.content.pm.PackageManager
 import android.net.Uri
+import android.os.Build
 import android.os.Bundle
 import android.provider.ContactsContract
 import android.text.Editable
@@ -13,27 +16,36 @@ import android.view.View
 import android.view.ViewGroup
 import android.view.inputmethod.EditorInfo
 import android.view.inputmethod.InputMethodManager
+import android.widget.Toast
 import androidx.activity.result.ActivityResultLauncher
 import androidx.activity.result.contract.ActivityResultContract
+import androidx.activity.result.contract.ActivityResultContracts
 import androidx.activity.result.launch
 import androidx.annotation.IdRes
 import androidx.appcompat.content.res.AppCompatResources
+import androidx.core.content.ContextCompat
 import androidx.fragment.app.Fragment
 import androidx.fragment.app.viewModels
 import androidx.lifecycle.Lifecycle
+import androidx.lifecycle.flowWithLifecycle
 import androidx.lifecycle.lifecycleScope
-import androidx.lifecycle.repeatOnLifecycle
 import androidx.navigation.fragment.findNavController
 import androidx.navigation.fragment.navArgs
 import com.google.android.material.snackbar.Snackbar
 import com.rmsr.myguard.BuildConfig
+import com.rmsr.myguard.analytics.AnalyticsEvent
+import com.rmsr.myguard.analytics.AnalyticsHelper
+import com.rmsr.myguard.analytics.trackScreenViewEvent
 import com.rmsr.myguard.databinding.FragmentAddScheduleBinding
 import com.rmsr.myguard.domain.entity.QueryType
+import com.rmsr.myguard.presentation.util.UiText
 import com.rmsr.myguard.presentation.util.UserCommunicate
 import com.rmsr.myguard.presentation.util.displayToast
 import dagger.hilt.android.AndroidEntryPoint
 import kotlinx.coroutines.flow.collectLatest
+import kotlinx.coroutines.flow.filter
 import kotlinx.coroutines.launch
+import javax.inject.Inject
 
 @AndroidEntryPoint
 class AddScheduleFragment : Fragment() {
@@ -46,25 +58,32 @@ class AddScheduleFragment : Fragment() {
 
     private var contactPicker: ActivityResultLauncher<Unit>? = null
 
+    @Inject
+    lateinit var analyticsHelper: AnalyticsHelper
+
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
 
         val resultContract = createContactPickerContract()
+        val isContactPickerSupported = resultContract != null
 
-        if (resultContract != null)
-            contactPicker = registerForActivityResult(resultContract) { uri ->
+        if (isContactPickerSupported)
+            contactPicker = registerForActivityResult(resultContract!!) { uri ->
+                analyticsHelper.logEvent(AnalyticsEvent.Types.SELECT_ITEM){
+                    param(AnalyticsEvent.ParamKeys.SUCCESS, uri != null)
+                }
                 AddScheduleUiEvents.PickContact(requireActivity().contentResolver, uri).send()
             }
         else
             viewModel.setContactsPickerNotAvailable()
 
-
+        trackScreenViewEvent("AddSchedule", analyticsHelper) {
+            param("contact_import_supported", isContactPickerSupported)
+        }
     }
 
     override fun onCreateView(
-        inflater: LayoutInflater,
-        container: ViewGroup?,
-        savedInstanceState: Bundle?
+        inflater: LayoutInflater, container: ViewGroup?, savedInstanceState: Bundle?
     ): View {
 
         _binding = FragmentAddScheduleBinding.inflate(inflater, container, false)
@@ -79,7 +98,19 @@ class AddScheduleFragment : Fragment() {
 
         initCategoryGroupButtons(onCategoryChange = { AddScheduleUiEvents.SetCategory(it).send() })
 
-        initAddScheduleButton { AddScheduleUiEvents.SaveSchedule.send() }
+        val notificationRequestLauncher = createNotifyPermissionLauncher(
+            onGranted = scheduleAddBinding.scheduleAddButton::performClick
+        )
+
+        initAddScheduleButton {
+            val isNotifyGranted = grantNotifyPermIfRequired(
+                onPermissionAsk = {
+                    notificationRequestLauncher.launch(Manifest.permission.POST_NOTIFICATIONS)
+                })
+
+            if (isNotifyGranted)
+                AddScheduleUiEvents.SaveSchedule.send()
+        }
 
         return scheduleAddBinding.root
     }
@@ -131,7 +162,7 @@ class AddScheduleFragment : Fragment() {
         val inputLayout = binding.scheduleAddInputLayout.apply {
             if (BuildConfig.DEBUG.not())
                 return@apply
-            //test Only.
+            // DEBUGONLY
             editText?.setOnLongClickListener {
                 editText?.setTextKeepState("multiple-breaches@hibp-integration-tests.com")
 
@@ -207,40 +238,48 @@ class AddScheduleFragment : Fragment() {
         }
 
 
-    private fun registerUiStateObserver(): Unit = with(lifecycleScope) {
+    private fun registerUiStateObserver(): Unit = with(viewLifecycleOwner.lifecycleScope) {
+        if (contactPicker != null)
+            launch {
+                viewModel.uiState
+                    .filter { it.contactPickerRequired }
+                    .flowWithLifecycle(viewLifecycleOwner.lifecycle, Lifecycle.State.CREATED)
+                    .collect {
+                        // Since onPause() called when contacts app launch,
+                        // when back to onResume() maybe race condition happen between
+                        // updating pickerRequired state or collect ui saved state.
+                        // so this observed when created.
 
-        launch {
-            repeatOnLifecycle(Lifecycle.State.CREATED) {
-                viewModel.uiState.collect {
+                        analyticsHelper.logEvent(AnalyticsEvent.Types.SCREEN_VIEW) {
+                            param(AnalyticsEvent.ParamKeys.SCREEN_NAME, "ContactImport")
+                            param(
+                                AnalyticsEvent.ParamKeys.SCREEN_CLASS,
+                                "ContactActivityResultLauncher"
+                            )
+                        }
 
-                    // Since onPause() called when contacts app launch,
-                    // when back to onResume() maybe race condition happen between
-                    // updating pickerRequired state or collect ui saved state.
-                    // so this observed when created.
-                    if (it.contactPickerRequired)
                         contactPicker?.launch()
-                }
+                    }
             }
-        }
 
         launch {
-            repeatOnLifecycle(Lifecycle.State.RESUMED) {
-                viewModel.uiState.collectLatest {
+            viewModel.uiState
+                .flowWithLifecycle(viewLifecycleOwner.lifecycle, Lifecycle.State.RESUMED)
+                .collectLatest {
 
-                    updateCategoryGroup(it.categoryRes)
+                updateCategoryGroup(it.categoryRes)
 
-                    updateQueryInputLayout(it)
+                updateQueryInputLayout(it)
 
-                    updateSaveScheduleAbility(it.isValidQuery)
+                updateSaveScheduleAbility(it.isValidQuery)
 
-                    it.errorMessages.firstOrNull()?.let { msg ->
-                        renderError(msg, onDisplayed = viewModel::userMessageDisplayed)
-                    }
-
-
-                    if (it.scheduleSaved)
-                        findNavController().navigateUp()
+                it.errorMessages.firstOrNull()?.let { msg ->
+                    renderError(msg, onDisplayed = viewModel::userMessageDisplayed)
                 }
+
+
+                if (it.scheduleSaved)
+                    findNavController().navigateUp()
             }
         }
     }
@@ -269,6 +308,52 @@ class AddScheduleFragment : Fragment() {
         scheduleAddBinding.scheduleAddButton.isEnabled = isValidQuery
     }
 
+
+    private fun grantNotifyPermIfRequired(onPermissionAsk: () -> Unit): Boolean {
+        if (Build.VERSION.SDK_INT < Build.VERSION_CODES.TIRAMISU)
+            return true
+
+
+        val isNotificationGranted = ContextCompat.checkSelfPermission(
+            requireContext(), Manifest.permission.POST_NOTIFICATIONS
+        ) == PackageManager.PERMISSION_GRANTED
+
+        if (!isNotificationGranted &&
+            shouldShowRequestPermissionRationale(Manifest.permission.POST_NOTIFICATIONS)
+        ) {
+            renderError(
+                userMessage = UserCommunicate.SnackbarMessage(
+                    msg = UiText.DynamicString("Please Grant Notifications."),
+                    actionLabel = "Ask",
+                    onAction = onPermissionAsk
+                ),
+                onDisplayed = {}
+            )
+        } else if (!isNotificationGranted)
+            onPermissionAsk()
+
+
+        return isNotificationGranted
+    }
+
+    private fun createNotifyPermissionLauncher(
+        onGranted: () -> Unit
+    ): ActivityResultLauncher<String> {
+
+        return registerForActivityResult(ActivityResultContracts.RequestPermission()) { isGranted ->
+
+            if (isGranted)
+                onGranted()
+            else
+                renderError(
+                    UserCommunicate.ToastMessage(
+                        msg = UiText.DynamicString("Notification is important for Schedules, please allow it."),
+                        duration = Toast.LENGTH_LONG
+                    )
+                ) {}
+        }
+    }
+
     private fun renderError(userMessage: UserCommunicate, onDisplayed: (Long) -> Unit) {
         val context = requireContext()
         when (userMessage) {
@@ -277,6 +362,7 @@ class AddScheduleFragment : Fragment() {
                 userMessage.msg.asString(context),
                 Snackbar.LENGTH_SHORT
             ).show()
+
             is UserCommunicate.ToastMessage -> context.displayToast(
                 userMessage.msg.asString(context)
             )
@@ -284,8 +370,7 @@ class AddScheduleFragment : Fragment() {
         onDisplayed(userMessage.id)
     }
 
-    private fun AddScheduleUiEvents.send() =
-        viewModel.sendEvent(this)
+    private fun AddScheduleUiEvents.send() = viewModel.sendEvent(this)
 
     /**
      * Request to clear focus on specific view and hide keyboard.

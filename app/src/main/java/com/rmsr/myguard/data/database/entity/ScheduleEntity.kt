@@ -2,8 +2,7 @@ package com.rmsr.myguard.data.database.entity
 
 import androidx.room.*
 
-@Entity(
-    tableName = ScheduleEntity.SCHEMA.TABLE_NAME,
+@Entity(tableName = ScheduleEntity.SCHEMA.TABLE_NAME,
     indices = [Index(value = [ScheduleEntity.SCHEMA.QUERY_ID], unique = true)],
     foreignKeys = [
         ForeignKey(

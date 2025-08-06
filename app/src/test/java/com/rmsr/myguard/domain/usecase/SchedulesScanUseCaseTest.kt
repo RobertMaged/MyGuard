@@ -1,38 +1,48 @@
 package com.rmsr.myguard.domain.usecase
 
-import com.rmsr.myguard.data.repository.BreachRepositoryImpl
+import com.rmsr.myguard.data.remote.BreachesRemoteDataSource
 import com.rmsr.myguard.data.repository.SessionRepositoryImpl
 import com.rmsr.myguard.domain.entity.BreachId
 import com.rmsr.myguard.domain.entity.Schedule
 import com.rmsr.myguard.domain.entity.SearchQuery
 import com.rmsr.myguard.domain.entity.SessionId
-import com.rmsr.myguard.domain.repository.BreachRepository
 import com.rmsr.myguard.domain.repository.ScanRecordsRepository
 import com.rmsr.myguard.domain.repository.ScheduleRetrieveRepo
+import com.rmsr.myguard.domain.usecase.breaches.SearchForLeaksUseCase
 import com.rmsr.myguard.domain.usecase.schedules.SchedulesScanUseCase
-import com.rmsr.myguard.utils.RxJavaSchedulersRule
-import io.mockk.*
+import com.rmsr.myguard.utils.RxTestSchedulers
+import io.mockk.MockKAnnotations
+import io.mockk.clearMocks
+import io.mockk.every
 import io.mockk.impl.annotations.MockK
+import io.mockk.mockk
+import io.mockk.verify
+import io.mockk.verifyOrder
 import io.reactivex.rxjava3.core.Completable
 import io.reactivex.rxjava3.core.Maybe
 import io.reactivex.rxjava3.core.Single
 import io.reactivex.rxjava3.schedulers.TestScheduler
-import org.junit.*
+import org.junit.After
+import org.junit.Before
+import org.junit.BeforeClass
+import org.junit.Rule
+import org.junit.Test
 import java.lang.reflect.Method
 import java.util.concurrent.TimeUnit
 
 class SchedulesScanUseCaseTest {
 
-    private val testScheduler = TestScheduler()
-
     @get:Rule
-    var rxRule = RxJavaSchedulersRule(testScheduler)
+    var schedulersProvider = RxTestSchedulers(TestScheduler())
+
+    private val testScheduler
+        get() = schedulersProvider.scheduler as TestScheduler
 
     companion object {
+
         private val dummySessionId = SessionId(2L)
         private val schedulesCount = 10
 
-        @MockK
         private lateinit var sessionRepo: SessionRepositoryImpl
 
         @MockK
@@ -42,18 +52,19 @@ class SchedulesScanUseCaseTest {
         private lateinit var scanRecordsRepository: ScanRecordsRepository
 
         @MockK
-        private lateinit var breachRepository: BreachRepository
+        private lateinit var leaksUseCase: SearchForLeaksUseCase
 
         @JvmStatic
         @BeforeClass
         fun init() {
             MockKAnnotations.init(this)
 
-            every { sessionRepo.initNewScanSession() } returns Single.just(dummySessionId)
-            every { sessionRepo.updateSession(any()) } returns Completable.complete()
-            every {
-                sessionRepo.saveSessionScannedSchedules(any(), any())
-            } returns Completable.complete()
+            sessionRepo = mockk {
+                every { initNewScanSession() } returns Single.just(dummySessionId)
+                every { updateSession(any()) } returns Completable.complete()
+                every { saveSessionScannedSchedules(any(), any()) } returns Completable.complete()
+            }
+
             every { scanRecordsRepository.createScanRecords(any()) } returns Completable.complete()
         }
     }
@@ -78,11 +89,11 @@ class SchedulesScanUseCaseTest {
         periodicScan = SchedulesScanUseCase(
             sessionRepository = sessionRepo,
             scheduleRetrieve = schedulesRetrieve,
-            breachRepository = breachRepository,
             scanRecordsRepository = scanRecordsRepository,
+            searchForLeaksUseCase = leaksUseCase,
 //            errorHandler = ErrorHandleImpl()
         )
-        testScheduler.start()
+        schedulersProvider.scheduler = TestScheduler()
     }
 
     @After
@@ -96,7 +107,7 @@ class SchedulesScanUseCaseTest {
             verificationMarks = false,
         )
         clearMocks(
-            schedulesRetrieve, mocks = arrayOf(breachRepository),
+            schedulesRetrieve, mocks = arrayOf(leaksUseCase),
             recordedCalls = true,
             exclusionRules = true,
             answers = false,
@@ -111,13 +122,12 @@ class SchedulesScanUseCaseTest {
 //            objectMocks = false,
 //            staticMocks = false,
 //            constructorMocks = false)
-        testScheduler.shutdown()
     }
 
     @Test
     fun `give schedules and fake breaches result when scan session done return session id`() {
         every { schedulesRetrieve.getAllSchedules() } returns dummySchedulesSource()
-        every { breachRepository.searchForLeaksIds(any()) } returns dummySearchSource()
+        every { leaksUseCase.searchForLeaksIds(any()) } returns dummySearchSource()
 
         val observer = periodicScan.invoke(
 //            scheduleSource = this::dummySchedulesSource,
@@ -126,7 +136,7 @@ class SchedulesScanUseCaseTest {
             .test()
 
         testScheduler.advanceTimeBy(
-            BreachRepositoryImpl.API_BREACHES_RATE_LIMIT_MILLIS.toLong() * (schedulesCount),
+            BreachesRemoteDataSource.API_BREACHES_RATE_LIMIT_MILLIS.toLong() * (schedulesCount),
             TimeUnit.MILLISECONDS
         )
 
@@ -147,7 +157,7 @@ class SchedulesScanUseCaseTest {
             { dummySearchSource().flatMap { Maybe.empty() } }
 
         every { schedulesRetrieve.getAllSchedules() } returns dummySchedulesSource()
-        every { breachRepository.searchForLeaksIds(any()) } returns Maybe.empty()
+        every { leaksUseCase.searchForLeaksIds(any()) } returns Maybe.empty()
 
         val observer = periodicScan.invoke(
 //            scheduleSource = this::dummySchedulesSource,
@@ -156,7 +166,7 @@ class SchedulesScanUseCaseTest {
             .test()
 
         testScheduler.advanceTimeBy(
-            BreachRepositoryImpl.API_BREACHES_RATE_LIMIT_MILLIS.toLong() * schedulesCount,
+            BreachesRemoteDataSource.API_BREACHES_RATE_LIMIT_MILLIS.toLong() * schedulesCount,
             TimeUnit.MILLISECONDS
         )
 
@@ -182,7 +192,7 @@ class SchedulesScanUseCaseTest {
             return Maybe.empty<List<Schedule>>()
         }
         every { schedulesRetrieve.getAllSchedules() } returns Maybe.empty()
-        every { breachRepository.searchForLeaksIds(any(), any()) } returns dummySearchSource()
+        every { leaksUseCase.searchForLeaksIds(any(), any()) } returns dummySearchSource()
 
         periodicScan.invoke(
 //            scheduleSource = ::emptySchedulesSource2,

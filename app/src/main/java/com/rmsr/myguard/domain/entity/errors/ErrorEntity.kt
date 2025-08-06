@@ -1,34 +1,34 @@
 package com.rmsr.myguard.domain.entity.errors
 
-import com.rmsr.myguard.utils.MyLog
+import timber.log.Timber
 
-sealed class ErrorEntity(message: String, cause: Throwable?) :
-    RuntimeException(message, cause) {
+sealed class ErrorEntity(message: String?, cause: Throwable?) : Exception(message, cause) {
 
 
     sealed class ValidationError(message: String, cause: Throwable? = null) :
-        ErrorEntity(message, cause) {
-        init {
-            MyLog.w("Rob_Validation", message, cause)
-        }
-    }
+        ErrorEntity(message, cause)
 
-    open class ApiError(
-        open val responseCode: Int,
-        message: String,
-        cause: Throwable?
-    ) :
+    sealed class Api(val responseCode: Int, message: String?, cause: Throwable?) :
         ErrorEntity(message, cause) {
 
-        class UnknownApiResponse(code: Int, msg: String, cause: Throwable?) :
-            ApiError(code, msg, cause)
+        class PasswordApiError(
+            responseCode: Int, message: String?, cause: Throwable?
+        ) : Api(responseCode, message, cause)
+
+        class LeaksApiError(
+            responseCode: Int, message: String?, cause: Throwable?
+        ) : Api(responseCode, message, cause)
     }
 
+    sealed class NetworkError(message: String?, cause: Throwable?) :
+        ErrorEntity(message, cause) {
 
-    object NoNetwork : ErrorEntity("No Internet Connection", null) {
-        init {
-            MyLog.w("Rob_${this.javaClass.simpleName}", message, cause)
-        }
+        class UnsecureConnection(
+            message: String?,
+            cause: Throwable?
+        ) : NetworkError(message, cause)
+
+        class NoInternetConnection : NetworkError("No Internet Connection", null)
 
     }
 
@@ -36,7 +36,7 @@ sealed class ErrorEntity(message: String, cause: Throwable?) :
         ErrorEntity(message ?: "UnKnownError", cause) {
 
         init {
-            MyLog.w("Rob_UnKnownError", message, cause ?: Throwable())
+            Timber.d(cause, message)
         }
     }
 }

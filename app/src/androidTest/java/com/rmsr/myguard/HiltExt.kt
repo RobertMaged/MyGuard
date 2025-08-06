@@ -13,10 +13,10 @@ import com.rmsr.myguard.presentation.ui.HiltTestActivity
 
 inline fun <reified T : Fragment> launchFragmentInHiltContainer(
     fragmentArgs: Bundle? = null,
-    themeResId: Int = R.style.FragmentScenarioEmptyFragmentActivityTheme,
+    themeResId: Int = androidx.fragment.testing.manifest.R.style.FragmentScenarioEmptyFragmentActivityTheme,
     fragmentFactory: FragmentFactory? = null,
     crossinline action: T.() -> Unit = {}
-) {
+){
     val mainActivityIntent = Intent.makeMainActivity(
         ComponentName(
             ApplicationProvider.getApplicationContext(),
@@ -29,7 +29,7 @@ inline fun <reified T : Fragment> launchFragmentInHiltContainer(
 
 
     ActivityScenario.launch<HiltTestActivity>(mainActivityIntent).onActivity { activity ->
-        //  activity.setTheme(R.style.Theme_MyGuard)
+      //  activity.setTheme(R.style.Theme_MyGuard)
         fragmentFactory?.let {
             activity.supportFragmentManager.fragmentFactory = it
         }

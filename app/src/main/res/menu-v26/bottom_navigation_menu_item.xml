@@ -2,39 +2,35 @@
 <menu xmlns:android="http://schemas.android.com/apk/res/android"
     xmlns:app="http://schemas.android.com/apk/res-auto">
 
-    <item
-        android:id="@+id/emailFragment"
-        android:icon="@drawable/ic_home"
-        android:orderInCategory="0"
+    <item android:id="@+id/emailFragment"
         android:title="@string/main_activity_bottomnav_home_button_title"
+        android:icon="@drawable/ic_home"
         android:tooltipText="@string/main_activity_bottomnav_home_button_tip"
+        android:orderInCategory="0"
         app:showAsAction="always" />
 
-    <item
-        android:id="@+id/passwordFragment"
-        android:enabled="true"
-        android:icon="@drawable/ic_password"
-        android:orderInCategory="1"
+    <item android:id="@+id/passwordFragment"
         android:title="@string/main_activity_bottomnav_password_button_title"
+        android:icon="@drawable/ic_password"
         android:tooltipText="@string/main_activity_bottomnav_password_button_tip"
-        app:showAsAction="always" />
+        app:showAsAction="always"
+        android:orderInCategory="1"
+        android:enabled="true"/>
 
-    <item
-        android:id="@+id/scheduleFragment"
-        android:enabled="true"
-        android:icon="@drawable/ic_schedule"
-        android:orderInCategory="2"
+    <item android:id="@+id/scheduleFragment"
         android:title="@string/main_activity_bottomnav_schedules_button_title"
+        android:icon="@drawable/ic_schedule"
         android:tooltipText="@string/main_activity_bottomnav_saved_accounts_button_tip"
-        app:showAsAction="always" />
+        app:showAsAction="always"
+        android:orderInCategory="2"
+        android:enabled="true"/>
 
-    <item
-        android:id="@+id/settingsFragment"
-        android:enabled="true"
-        android:icon="@drawable/ic_menu"
-        android:orderInCategory="3"
+    <item android:id="@+id/settingsFragment"
         android:title="@string/main_activity_bottomnav_more_button_title"
+        android:icon="@drawable/ic_menu"
         android:tooltipText="@string/main_activity_bottomnav_more_button_tip"
-        app:showAsAction="always" />
+        app:showAsAction="always"
+        android:orderInCategory="3"
+        android:enabled="true"/>
 
 </menu>

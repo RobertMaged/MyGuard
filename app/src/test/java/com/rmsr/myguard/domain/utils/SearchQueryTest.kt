@@ -1,6 +1,7 @@
 package com.rmsr.myguard.domain.utils
 
 
+
 import com.google.common.truth.Truth.assertThat
 import com.rmsr.myguard.domain.entity.QueryType
 import com.rmsr.myguard.domain.entity.SearchQuery
@@ -28,7 +29,7 @@ class SearchQueryTest {
     }
 
     @Test
-    fun `right websites domains format isValidDomain Return true`() {
+    fun `right websites domains format isValidDomain Return true`(){
 
         val result = validDomainsList.map { SearchQuery.Domain(it).isValid }.toBooleanArray()
         val expected = List(result.size) { true }.toBooleanArray()
@@ -38,7 +39,7 @@ class SearchQueryTest {
     }
 
     @Test
-    fun `wrong websites domains format isValidDomain Return false`() {
+    fun `wrong websites domains format isValidDomain Return false`(){
         val domains = listOf("  sdda", "sd", "", " ", ".....", "123584")
         val result = domains.map { SearchQuery.Domain(it).isValid }.toBooleanArray()
         val expected = List(result.size) { false }.toBooleanArray()
@@ -48,11 +49,11 @@ class SearchQueryTest {
     }
 
     @Test
-    fun `right international phone numbers format isValidPhoneNumber Return true`() {
-        val start = listOf("2010", "2011", "2012", "2015")
-        val numbers = List(50) {
-            start.get(Random.nextInt(0, 3)) + Random.nextLong(10000000, 99999999)
-        }
+    fun `right international phone numbers format isValidPhoneNumber Return true`(){
+         val start = listOf("2010", "2011", "2012", "2015")
+           val numbers= List(50){
+                start.get(Random.nextInt(0,3)) + Random.nextLong(10000000,99999999)
+            }
 
         val result = numbers.map { SearchQuery.Phone(it).isValid }
 
@@ -60,10 +61,10 @@ class SearchQueryTest {
     }
 
     @Test
-    fun `wrong international phone numbers format isValidPhoneNumber Return false`() {
+    fun `wrong international phone numbers format isValidPhoneNumber Return false`(){
         val start = listOf("29010", "82011", "0212", "015", "512", "2000")
-        val numbers = List(50) {
-            start.get(Random.nextInt(0, 5)) + Random.nextLong(10000000, 99999999)
+        val numbers= List(50){
+            start.get(Random.nextInt(0,5)) + Random.nextLong(10000000,99999999)
         }
 
         val result = numbers.map { SearchQuery.Phone(it).isValid }
@@ -72,7 +73,7 @@ class SearchQueryTest {
     }
 
     @Test
-    fun `right EG phone numbers format isValidEGPhoneNumber Return true`() {
+    fun `right EG phone numbers format isValidEGPhoneNumber Return true`(){
         val start = listOf("010", "011", "012", "015")
         val numbers = List(50) {
             start.get(Random.nextInt(0, 3)) + Random.nextLong(10000000, 99999999)

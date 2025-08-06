@@ -10,6 +10,7 @@ import androidx.appcompat.app.AlertDialog
 import androidx.core.graphics.drawable.toDrawable
 import androidx.fragment.app.clearFragmentResultListener
 import androidx.fragment.app.setFragmentResultListener
+import androidx.lifecycle.lifecycleScope
 import androidx.navigation.fragment.findNavController
 import androidx.preference.Preference
 import androidx.preference.PreferenceFragmentCompat
@@ -20,10 +21,18 @@ import com.rmsr.myguard.R
 import com.rmsr.myguard.domain.utils.ScanInterval
 import com.rmsr.myguard.presentation.workers.ScheduleWorker
 import dagger.hilt.android.AndroidEntryPoint
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.NonCancellable
+import kotlinx.coroutines.launch
+import kotlinx.coroutines.runBlocking
 import java.util.concurrent.TimeUnit
+import javax.inject.Inject
 
 @AndroidEntryPoint
 class SettingsFragment : PreferenceFragmentCompat() {
+
+    @Inject
+    lateinit var lazyWorkManager: dagger.Lazy<WorkManager>
 
     override fun onCreateView(
         inflater: LayoutInflater,
@@ -33,7 +42,7 @@ class SettingsFragment : PreferenceFragmentCompat() {
         val view = super.onCreateView(inflater, container, savedInstanceState)
 
         //to avoid background issue
-        view.setBackground(MaterialColors.getColor(view, R.attr.backgroundColor).toDrawable())
+        view.setBackground(MaterialColors.getColor(view, com.google.android.material.R.attr.backgroundColor).toDrawable())
 
         return view
     }
@@ -70,17 +79,25 @@ class SettingsFragment : PreferenceFragmentCompat() {
             val isTimeChanged =
                 bundle.getBoolean(SchedulesCheckIntervalDialog.IS_CHECK_TIME_CHANGED, false)
 
-            if (isTimeChanged) {
-                val time = bundle.getInt(
-                    SchedulesCheckIntervalDialog.DAYS_INTERVAL,
-                    ScanInterval.FOUR_DAYS.inDays
-                )
-
-                val worker = WorkManager.getInstance(requireContext())
-                ScheduleWorker.enqueuePeriodicWorkRequest(worker, time.toLong(), TimeUnit.DAYS)
-            }
-
             clearFragmentResultListener(TIME_DIAG_REQUEST)
+
+            if (isTimeChanged.not())
+                return@setFragmentResultListener
+
+
+            val time = bundle.getInt(
+                SchedulesCheckIntervalDialog.DAYS_INTERVAL,
+                ScanInterval.FOUR_DAYS.inDays
+            )
+
+
+            lifecycleScope.launch(NonCancellable) {
+                ScheduleWorker.updateWorkerInterval(
+                    workManager = lazyWorkManager.get(),
+                    repeatInterval = time.toLong(),
+                    repeatIntervalTimeUnit = TimeUnit.DAYS
+                )
+            }
         }
 
         findNavController().navigate(

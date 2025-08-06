@@ -17,7 +17,6 @@ import org.junit.runners.Suite
     HistoryBreachDaoTest::class,
     SchedulesMainFragmentTest::class,
     ScheduleWorkerTest::class
-    //SearchCachingFacadeAndroidTest::class
 )
 class AppTestSuite {
 }

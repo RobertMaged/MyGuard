@@ -9,51 +9,49 @@ import io.reactivex.rxjava3.core.Completable
 import io.reactivex.rxjava3.core.Flowable
 import io.reactivex.rxjava3.core.Maybe
 
-
 @Dao
 abstract class BreachDao {
-    private val breach = BreachEntity.SCHEMA
 
     @Insert(onConflict = OnConflictStrategy.IGNORE)
     abstract fun insert(breaches: List<BreachEntity>): Completable
 
-    @Query("DELETE from ${breach.TABLE_NAME} WHERE ${breach.ID} =:breachId")
+    @Query("DELETE from ${BreachEntity.SCHEMA.TABLE_NAME} WHERE ${BreachEntity.SCHEMA.ID} =:breachId")
     abstract fun deleteById(breachId: Long): Completable
 
-    @Query("DELETE from ${breach.TABLE_NAME} WHERE ${breach.LEAK_NAME} =:breachName")
+    @Query("DELETE from ${BreachEntity.SCHEMA.TABLE_NAME} WHERE ${BreachEntity.SCHEMA.LEAK_NAME} =:breachName")
     abstract fun deleteByName(breachName: String): Completable
 
     ////////////////////////////////
 
-    @Query("SELECT * FROM ${breach.TABLE_NAME} WHERE ${breach.ID} =:breachId")
+    @Query("SELECT * FROM ${BreachEntity.SCHEMA.TABLE_NAME} WHERE ${BreachEntity.SCHEMA.ID} =:breachId")
     abstract fun getBreachById(breachId: Long): Maybe<BreachEntity>
 
-    @Query("SELECT * FROM ${breach.TABLE_NAME} WHERE ${breach.ID} IN (:breachesIds)")
+    @Query("SELECT * FROM ${BreachEntity.SCHEMA.TABLE_NAME} WHERE ${BreachEntity.SCHEMA.ID} IN (:breachesIds)")
     abstract fun getBreachesByIds(breachesIds: List<Long>): Maybe<List<BreachEntity>>
 
-    @Query("SELECT * FROM ${breach.TABLE_NAME} WHERE ${breach.LEAK_NAME} IN (:breachesNames)")
+    @Query("SELECT * FROM ${BreachEntity.SCHEMA.TABLE_NAME} WHERE ${BreachEntity.SCHEMA.LEAK_NAME} IN (:breachesNames)")
     abstract fun getBreachesByNames(breachesNames: List<String>): Maybe<List<BreachEntity>>
 
-    @Query("SELECT ${breach.ID} FROM ${breach.TABLE_NAME} WHERE ${breach.LEAK_NAME} IN (:breachesNames)")
+    @Query("SELECT ${BreachEntity.SCHEMA.ID} FROM ${BreachEntity.SCHEMA.TABLE_NAME} WHERE ${BreachEntity.SCHEMA.LEAK_NAME} IN (:breachesNames)")
     abstract fun getBreachesIdsByNames(breachesNames: List<String>): Maybe<List<Long>>
 
-    @Query("SELECT * FROM ${breach.TABLE_NAME} WHERE ${breach.DOMAIN} =:domain")
+    @Query("SELECT * FROM ${BreachEntity.SCHEMA.TABLE_NAME} WHERE ${BreachEntity.SCHEMA.DOMAIN} =:domain")
     abstract fun searchBreachByDomain(domain: String): Maybe<List<BreachEntity>>
 
-    @Query("SELECT ${breach.TABLE_NAME}.${breach.ID} FROM ${breach.TABLE_NAME} WHERE ${breach.DOMAIN} =:domain")
+    @Query("SELECT ${BreachEntity.SCHEMA.TABLE_NAME}.${BreachEntity.SCHEMA.ID} FROM ${BreachEntity.SCHEMA.TABLE_NAME} WHERE ${BreachEntity.SCHEMA.DOMAIN} =:domain")
     abstract fun searchBreachIdByDomain(domain: String): Maybe<List<Long>>
 
-    @Query("SELECT * FROM ${breach.TABLE_NAME} WHERE ${breach.TITLE} LIKE :domainName || '%' OR ${breach.DOMAIN} LIKE :domainName || '%'")
+    @Query("SELECT * FROM ${BreachEntity.SCHEMA.TABLE_NAME} WHERE ${BreachEntity.SCHEMA.TITLE} LIKE :domainName || '%' OR ${BreachEntity.SCHEMA.DOMAIN} LIKE :domainName || '%'")
     abstract fun searchBreachByDomainName(domainName: String): Maybe<List<BreachEntity>>
 
-    @Query("SELECT ${breach.TABLE_NAME}.${breach.ID} FROM ${breach.TABLE_NAME} WHERE ${breach.TITLE} LIKE '%' || :domainName || '%' OR ${breach.DOMAIN} LIKE '%' || :domainName || '%'")
+    @Query("SELECT ${BreachEntity.SCHEMA.TABLE_NAME}.${BreachEntity.SCHEMA.ID} FROM ${BreachEntity.SCHEMA.TABLE_NAME} WHERE ${BreachEntity.SCHEMA.TITLE} LIKE '%' || :domainName || '%' OR ${BreachEntity.SCHEMA.DOMAIN} LIKE '%' || :domainName || '%'")
     abstract fun searchBreachIdByDomainName(domainName: String): Maybe<List<Long>>
 
-    @Query("SELECT * from ${breach.TABLE_NAME}")
+    @Query("SELECT * from ${BreachEntity.SCHEMA.TABLE_NAME}")
     abstract fun getAllBreaches(): Maybe<List<BreachEntity>>
 
     @Suppress("Unused")
-    @Query("SELECT * from ${breach.TABLE_NAME}")
+    @Query("SELECT * from ${BreachEntity.SCHEMA.TABLE_NAME}")
     abstract fun observeBreaches(): Flowable<List<BreachEntity>>
 
 

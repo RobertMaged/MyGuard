@@ -7,7 +7,7 @@ import com.rmsr.myguard.domain.entity.errors.InvalidSearchQueryException
 import com.rmsr.myguard.domain.repository.BreachRepository
 import com.rmsr.myguard.domain.usecase.breaches.SearchForLeaksUseCase
 import com.rmsr.myguard.utils.MyLog
-import com.rmsr.myguard.utils.RxJavaSchedulersRule
+import com.rmsr.myguard.utils.RxTestSchedulers
 import com.rmsr.myguard.utils.onEmptyListComplete
 import io.mockk.MockKAnnotations
 import io.mockk.every
@@ -22,7 +22,7 @@ import java.time.LocalDate
 class SearchForLeaksUseCaseTest {
 
     @get:Rule
-    var rxRule = RxJavaSchedulersRule()
+    var rxRule = RxTestSchedulers()
 
     companion object {
         private val breaches = List(50) {
@@ -136,10 +136,8 @@ class SearchForLeaksUseCaseTest {
             .test()
             .assertNoErrors()
             .assertValue(breaches.filter {
-                it.metadata.domain.contains(
-                    "test3.domain.com",
-                    ignoreCase = true
-                )
+                it.metadata.domain.contains("test3.domain.com",
+                    ignoreCase = true)
             })
     }
 
@@ -160,10 +158,8 @@ class SearchForLeaksUseCaseTest {
             .test()
             .assertNoErrors()
             .assertValue(breaches.filter {
-                it.title.contains(
-                    "test3",
-                    ignoreCase = true
-                ) || it.metadata.domain.contains("test3", ignoreCase = true)
+                it.title.contains("test3",
+                    ignoreCase = true) || it.metadata.domain.contains("test3", ignoreCase = true)
             })
     }
 

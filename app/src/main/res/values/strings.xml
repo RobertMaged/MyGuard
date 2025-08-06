@@ -88,10 +88,18 @@
     <string name="settings_schedules_section_label">Schedules</string>
     <!--    #End Settings fragment strings-->
 
+    <!--    Notified Worker-->
+    <string name="notifiy_worker_no_new_leaks_found">Schedules scanned, no new leaks found.</string>
+    <plurals name="notifiy_worker_new_leaks_found">
+        <item quantity="one">Some of your Schedules have been seen in a new leak.</item>
+        <item quantity="other">Some of your Schedules have been seen in %1$d new leaks.</item>
+    </plurals>
+
     <!--    errors-->
     <string name="no_internet_connection">No Internet Connection</string>
     <string name="unknown_error_contain_message">Unknown error\n<xliff:g>%1$s</xliff:g></string>
     <string name="unknown_error">Unknown error happened</string>
     <string name="navgraph_add_schedule_frag_label">Add Schedule</string>
     <string name="settings_app_version">Version</string>
+
 </resources>

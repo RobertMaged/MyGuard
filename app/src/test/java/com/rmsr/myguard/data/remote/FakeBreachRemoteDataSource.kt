@@ -6,6 +6,7 @@ import io.reactivex.rxjava3.core.Single
 import okhttp3.ResponseBody
 import retrofit2.HttpException
 import retrofit2.Response
+import java.time.Instant
 
 class FakeBreachRemoteDataSource(initBreaches: List<BreachResponse>) : BreachesRemoteDataSource {
     private val breaches = initBreaches.toSet()
@@ -18,6 +19,8 @@ class FakeBreachRemoteDataSource(initBreaches: List<BreachResponse>) : BreachesR
         randomLeakQuery to { listOf(breaches.shuffled().first()) },
         randomHalfLeaksQuery to { breaches.shuffled().take(half) },
     )
+
+    var remoteLatestBreach = BreachResponse("NewBreach", addedDate = Instant.now().toString())
 
     override fun getBreachesByAccountOrPhone(
         query: String,
@@ -37,6 +40,9 @@ class FakeBreachRemoteDataSource(initBreaches: List<BreachResponse>) : BreachesR
         )
     }
 
+    override fun getLatestBreach(): Single<BreachResponse> {
+        return Single.just<BreachResponse>(remoteLatestBreach)
+    }
 
     override fun getAllBreachesFromApi(): Single<List<BreachResponse>> {
         return Single.just(breaches.toList())

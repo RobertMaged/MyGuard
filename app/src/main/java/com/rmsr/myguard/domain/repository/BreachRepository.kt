@@ -4,10 +4,11 @@ import com.rmsr.myguard.domain.entity.Breach
 import com.rmsr.myguard.domain.entity.BreachId
 import com.rmsr.myguard.domain.entity.SearchQuery
 import com.rmsr.myguard.domain.utils.HistoryMode
+import com.rmsr.myguard.domain.utils.Syncable
 import io.reactivex.rxjava3.core.Maybe
 import io.reactivex.rxjava3.core.MaybeObserver
 
-interface BreachRepository {
+interface BreachRepository : Syncable {
 
     /**
      * Get all leaks this [query] appears in.

@@ -1,7 +1,5 @@
 package com.rmsr.myguard.data.repository
 
-import com.google.common.util.concurrent.RateLimiter
-import com.rmsr.myguard.BuildConfig
 import com.rmsr.myguard.data.database.dao.BreachDao
 import com.rmsr.myguard.data.database.entity.BreachEntity
 import com.rmsr.myguard.data.database.entity.QueryEntity
@@ -9,55 +7,58 @@ import com.rmsr.myguard.data.database.history_caching.HistoryCachingStrategy
 import com.rmsr.myguard.data.database.history_caching.HistoryCachingStrategyFactory
 import com.rmsr.myguard.data.mapper.BreachRepositoryMappers
 import com.rmsr.myguard.data.remote.BreachRemoteDataSourceInitFacade
+import com.rmsr.myguard.data.remote.BreachesRemoteDataSource
 import com.rmsr.myguard.data.remote.LeaksApiError
 import com.rmsr.myguard.data.remote.pojo_response.BreachResponse
 import com.rmsr.myguard.domain.entity.Breach
 import com.rmsr.myguard.domain.entity.BreachId
 import com.rmsr.myguard.domain.entity.QueryType
 import com.rmsr.myguard.domain.entity.SearchQuery
-import com.rmsr.myguard.domain.entity.errors.ErrorEntity
 import com.rmsr.myguard.domain.repository.BreachRepository
+import com.rmsr.myguard.domain.repository.ErrorHandler
 import com.rmsr.myguard.domain.utils.HistoryMode
-import com.rmsr.myguard.utils.MyLog
+import com.rmsr.myguard.domain.utils.Syncable
 import com.rmsr.myguard.utils.RxSchedulers
 import com.rmsr.myguard.utils.onEmptyListComplete
+import com.rmsr.myguard.utils.onErrorHandleWith
 import io.reactivex.rxjava3.core.Maybe
 import io.reactivex.rxjava3.core.Single
-import io.reactivex.rxjava3.core.SingleSource
 import io.reactivex.rxjava3.core.SingleTransformer
-import io.reactivex.rxjava3.disposables.CompositeDisposable
-import io.reactivex.rxjava3.disposables.Disposable
-import retrofit2.HttpException
-import java.io.IOException
 import javax.inject.Inject
+import javax.inject.Named
 import javax.inject.Singleton
 
 @Singleton
-class BreachRepositoryImpl constructor(
+class BreachRepositoryImpl(
     private val breachApiFacade: BreachRemoteDataSourceInitFacade,
+    private val breachesRemoteDataSource: BreachesRemoteDataSource,
     private val breachDao: BreachDao,
     private val mappers: BreachRepositoryMappers,
     private val rateLimitManager: SingleTransformer<List<BreachResponse>, List<BreachResponse>>,
     private val historyStrategy: HistoryCachingStrategyFactory,
+    private val errorHandler: ErrorHandler,
     private val rxSchedulers: RxSchedulers,
-) : BreachRepository {
+) : BreachRepository, Syncable by breachApiFacade {
 
     @Inject
     constructor(
         breachApiFacade: BreachRemoteDataSourceInitFacade,
+        @Named("auth") breachesRemoteDataSource: BreachesRemoteDataSource,
         breachDao: BreachDao,
         mappers: BreachRepositoryMappers,
+        breachesRateLimiter: BreachesApiRateLimiter,
         historyStrategy: HistoryCachingStrategyFactory,
         rxSchedulers: RxSchedulers,
     ) : this(
         breachApiFacade,
+        breachesRemoteDataSource,
         breachDao,
         mappers,
-        ApiRateLimitManager(),
+        rateLimitManager = breachesRateLimiter,
         historyStrategy,
+        ErrorHandleImpl(),
         rxSchedulers
     )
-
 
     override fun searchForLeaks(
         query: SearchQuery,
@@ -66,15 +67,14 @@ class BreachRepositoryImpl constructor(
         val queryEntity = mappers.queryEntity.mapReversed(query)
 
         return when (queryEntity.type) {
-
             QueryType.EMAIL, QueryType.Phone ->
                 runIfDataUpdated { getBreachesByEmailOrPhone(queryEntity.content) }
 
             QueryType.DOMAIN ->
-                runWhateverDataUpdated { breachDao.searchBreachByDomain(queryEntity.content) }
+                breachDao.searchBreachByDomain(queryEntity.content)
 
             QueryType.DOMAIN_NAME ->
-                runWhateverDataUpdated { breachDao.searchBreachByDomainName(queryEntity.content) }
+                breachDao.searchBreachByDomainName(queryEntity.content)
         }
 
             .subscribeOn(rxSchedulers.io())
@@ -88,6 +88,7 @@ class BreachRepositoryImpl constructor(
                 mappers.breachEntity.map(entityList)
             }
 
+            .onErrorHandleWith(errorHandler)
 
     }
 
@@ -98,15 +99,14 @@ class BreachRepositoryImpl constructor(
         val queryEntity = mappers.queryEntity.mapReversed(query)
 
         return when (queryEntity.type) {
-
             QueryType.EMAIL, QueryType.Phone ->
                 runIfDataUpdated { getBreachesIdsByEmailOrPhone(queryEntity.content) }
 
             QueryType.DOMAIN ->
-                runWhateverDataUpdated { breachDao.searchBreachIdByDomain(queryEntity.content) }
+                breachDao.searchBreachIdByDomain(queryEntity.content)
 
             QueryType.DOMAIN_NAME ->
-                runWhateverDataUpdated { breachDao.searchBreachIdByDomainName(queryEntity.content) }
+                breachDao.searchBreachIdByDomainName(queryEntity.content)
         }
             .subscribeOn(rxSchedulers.io())
 
@@ -115,6 +115,8 @@ class BreachRepositoryImpl constructor(
             .onEmptyListComplete()
 
             .map { it.map { BreachId(it) } }
+
+            .onErrorHandleWith(errorHandler)
     }
 
     override fun getAllBreaches(): Maybe<List<Breach>> {
@@ -122,12 +124,14 @@ class BreachRepositoryImpl constructor(
             .subscribeOn(rxSchedulers.io())
             .onEmptyListComplete()
             .map { mappers.breachEntity.map(it) }
+            .onErrorHandleWith(errorHandler)
     }
 
     override fun getBreachById(breachId: BreachId): Maybe<Breach> {
         return breachDao.getBreachById(breachId.value)
             .subscribeOn(rxSchedulers.io())
             .map { mappers.breachEntity.map(it) }
+            .onErrorHandleWith(errorHandler)
     }
 
     override fun getBreachesByIds(breachesIds: Iterable<Long>): Maybe<List<Breach>> {
@@ -135,6 +139,7 @@ class BreachRepositoryImpl constructor(
             .subscribeOn(rxSchedulers.io())
             .onEmptyListComplete()
             .map { mappers.breachEntity.map(it) }
+            .onErrorHandleWith(errorHandler)
     }
 
     override fun getBreachesByIds(breachesIds: List<BreachId>): Maybe<List<Breach>> {
@@ -144,18 +149,13 @@ class BreachRepositoryImpl constructor(
             .map { it: List<BreachId> -> it.map { it.value } }
             .flatMapMaybe(breachDao::getBreachesByIds)
             .onEmptyListComplete()
-
             .map { breachEntities -> mappers.breachEntity.map(breachEntities) }
+            .onErrorHandleWith(errorHandler)
     }
 
-    private inline fun <reified T> runIfDataUpdated(crossinline function: () -> Maybe<T>): Maybe<T> {
+    private inline fun <reified T : Any> runIfDataUpdated(crossinline function: () -> Maybe<T>): Maybe<T> {
         return breachApiFacade.initIfNot().andThen(function())
     }
-
-    private inline fun <reified T> runWhateverDataUpdated(crossinline function: () -> Maybe<T>): Maybe<T> {
-        return breachApiFacade.initIfNot().onErrorComplete().andThen(function())
-    }
-
 
     private fun getBreachesByEmailOrPhone(query: String): Maybe<List<BreachEntity>> {
 
@@ -170,46 +170,11 @@ class BreachRepositoryImpl constructor(
 
 
     private fun searchForBreachesNamesByEmailOrPhone(query: String): Maybe<List<String>> {
-        return breachApiFacade.api
+        return breachesRemoteDataSource
             .getBreachesByAccountOrPhone(query = query, truncate = true)
-
             .compose(rateLimitManager)
-
-            .toMaybe()
-
-            .onErrorResumeNext { apiResponseErrorHandler(it) }
-
+            .onErrorComplete { thr -> thr is LeaksApiError.NoLeaksFound }
             .map { responseList -> responseList.map { it.name } }
-    }
-
-    private fun apiResponseErrorHandler(thr: Throwable): Maybe<List<BreachResponse>> {
-        val error = when (thr) {
-            is IOException -> {
-                if (thr.message?.contains("No Internet Connection") == true)
-                    ErrorEntity.NoNetwork
-                else
-                    ErrorEntity.UnKnownError(thr.message.orEmpty(), thr.cause)
-            }
-
-            is HttpException -> {
-                val respError = LeaksApiError.handleResponse(thr)
-
-                if (respError is LeaksApiError.NoLeaksFound)
-                    return Maybe.empty()
-
-                ErrorEntity.ApiError(
-                    respError.responseCode,
-                    respError.message.orEmpty(),
-                    respError.cause
-                )
-            }
-
-            else -> ErrorEntity.UnKnownError(thr.message.orEmpty(), thr.cause)
-        }
-
-        MyLog.w(TAG, "Api Response error: ${thr.message}", thr)
-
-        return Maybe.error(error)
     }
 
 
@@ -272,93 +237,7 @@ class BreachRepositoryImpl constructor(
     }
 
 
-    private class ApiRateLimitManager :
-        SingleTransformer<List<BreachResponse>, List<BreachResponse>> {
-
-        private val defaultRate = calculateQPS(API_BREACHES_RATE_LIMIT_MILLIS)
-
-        private val limiter = RateLimiter.create(defaultRate)
-
-        private val delayedRequestsDisposables = CompositeDisposable()
-
-        override fun apply(upstream: Single<List<BreachResponse>>): SingleSource<List<BreachResponse>> {
-
-            var disposable: Disposable? = null
-
-            return upstream
-                //api request is hit so remove it from delayed(waiting) requests.
-                .doOnSubscribe {
-                    disposable.invokeUnsafeNullOnDebug(delayedRequestsDisposables::delete)
-                }
-
-                .delaySubscription(
-                    Single.just(1).map { limiter.acquire() }
-                )
-
-                .doOnSubscribe { disposable = it.also(delayedRequestsDisposables::add) }
-
-                //only executed if RateLimit error response
-                .doOnError { thr ->
-
-                    if (thr !is HttpException) return@doOnError
-
-                    val errorResponse = LeaksApiError.handleResponse(thr)
-                    if (errorResponse !is LeaksApiError.TooManyRequests)
-                        return@doOnError
-
-
-                    val newWaitMillis =
-                        maxOf(API_BREACHES_RATE_LIMIT_MILLIS, errorResponse.waitMilliSeconds)
-
-                    limiter.rate = calculateQPS(newWaitMillis)
-
-                    //to make sure any acquires with previous limit are consumed.
-                    limiter.tryAcquire()
-
-                    //cancel all remaining requests, current is not included.
-                    delayedRequestsDisposables.clear()
-
-                }
-
-                //reset rate limit only on next success api response.
-                .doOnSuccess {
-                    if (limiter.rate != defaultRate)
-                        limiter.rate = defaultRate
-                }
-                //NoLeaksFound also represent success api response.
-                .doOnError {
-                    if (it !is HttpException) return@doOnError
-
-                    if (LeaksApiError.handleResponse(it) !is LeaksApiError.NoLeaksFound) return@doOnError
-
-                    if (limiter.rate != defaultRate)
-                        limiter.rate = defaultRate
-                }
-
-                //only useful when down stream dispose request while it's in delay and not called api yet.
-                .doFinally {
-                    disposable.invokeUnsafeNullOnDebug(delayedRequestsDisposables::delete)
-                }
-        }
-
-        private fun calculateQPS(millis: Int) = (1.0 / millis.toDouble()) * 1000.0
-
-        private inline infix fun <reified T> T?.invokeUnsafeNullOnDebug(block: (T) -> Unit) {
-            if (BuildConfig.DEBUG)
-                block(this!!)
-            else
-                this?.let { block(it) }
-        }
-    }
-
-
     companion object {
-        /**
-         * API is limited to one per every 1500 milliseconds,
-         * 100 milliseconds is added to make safe request without exceeding limit.
-         */
-        const val API_BREACHES_RATE_LIMIT_MILLIS: Int = 2000
-
-        private const val TAG = "Rob_BreachRepository"
+        private const val TAG = "BreachRepository"
     }
 }

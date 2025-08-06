@@ -12,9 +12,6 @@ import io.reactivex.rxjava3.core.Single
 @Dao
 abstract class SearchHistoryDao {
 
-    private val history = SearchHistoryEntity.SCHEMA
-    private val query = QueryEntity.SCHEMA
-
     @Insert(onConflict = OnConflictStrategy.IGNORE)
     protected abstract fun insert(history: SearchHistoryEntity): Single<Long>
 
@@ -36,7 +33,7 @@ abstract class SearchHistoryDao {
             )
     }
 
-    @Query("UPDATE ${history.TABLE_NAME} SET ${history.LAST_ACCESS_TIME} =:accessTime, ${history.ACCESS_COUNT} = ${history.ACCESS_COUNT}+1 WHERE ${history.QUERY_ID} = :historyQueryId")
+    @Query("UPDATE ${SearchHistoryEntity.SCHEMA.TABLE_NAME} SET ${SearchHistoryEntity.SCHEMA.LAST_ACCESS_TIME} =:accessTime, ${SearchHistoryEntity.SCHEMA.ACCESS_COUNT} = ${SearchHistoryEntity.SCHEMA.ACCESS_COUNT}+1 WHERE ${SearchHistoryEntity.SCHEMA.QUERY_ID} = :historyQueryId")
     abstract fun incrementHistoryAccess(
         historyQueryId: Long,
         accessTime: Long = System.currentTimeMillis(),
@@ -45,22 +42,22 @@ abstract class SearchHistoryDao {
     @Update
     abstract fun update(history: SearchHistoryEntity): Completable
 
-    @Query("DELETE FROM ${history.TABLE_NAME}")
+    @Query("DELETE FROM ${SearchHistoryEntity.SCHEMA.TABLE_NAME}")
     abstract fun clearHistory(): Single<Int>
 
     //////////////////////// retrieve ///////////////////////////
 
-    @Query("SELECT * FROM ${history.TABLE_NAME} WHERE ${history.QUERY_ID} =:historyQueryId")
+    @Query("SELECT * FROM ${SearchHistoryEntity.SCHEMA.TABLE_NAME} WHERE ${SearchHistoryEntity.SCHEMA.QUERY_ID} =:historyQueryId")
     abstract fun getHistory(historyQueryId: Long): Maybe<SearchHistoryEntity>
 
-    @Query("SELECT * FROM ${history.TABLE_NAME}")
+    @Query("SELECT * FROM ${SearchHistoryEntity.SCHEMA.TABLE_NAME}")
     abstract fun allHistory(): Maybe<List<SearchHistoryEntity>>
 
     //TODO add limit or pagination.
-    @Query("SELECT ${query.CONTENT} FROM ${history.TABLE_NAME} INNER JOIN ${query.TABLE_NAME} ON ${query.ID} = ${history.QUERY_ID} ORDER BY ${history.LAST_ACCESS_TIME} DESC;")
+    @Query("SELECT ${QueryEntity.SCHEMA.CONTENT} FROM ${SearchHistoryEntity.SCHEMA.TABLE_NAME} INNER JOIN ${QueryEntity.SCHEMA.TABLE_NAME} ON ${QueryEntity.SCHEMA.ID} = ${SearchHistoryEntity.SCHEMA.QUERY_ID} ORDER BY ${SearchHistoryEntity.SCHEMA.LAST_ACCESS_TIME} DESC;")
     abstract fun getSearchStack(): Flowable<List<String>>
 
-    @Query("SELECT ${history.TABLE_NAME}.*, ${query.TABLE_NAME}.* FROM ${history.TABLE_NAME} INNER JOIN ${query.TABLE_NAME} ON ${query.ID} = ${history.QUERY_ID} ORDER BY ${history.LAST_ACCESS_TIME} DESC;")
+    @Query("SELECT ${SearchHistoryEntity.SCHEMA.TABLE_NAME}.*, ${QueryEntity.SCHEMA.TABLE_NAME}.* FROM ${SearchHistoryEntity.SCHEMA.TABLE_NAME} INNER JOIN ${QueryEntity.SCHEMA.TABLE_NAME} ON ${QueryEntity.SCHEMA.ID} = ${SearchHistoryEntity.SCHEMA.QUERY_ID} ORDER BY ${SearchHistoryEntity.SCHEMA.LAST_ACCESS_TIME} DESC;")
     abstract fun observeHistory(): Flowable<List<HistoryWithQuery>>
 
 }

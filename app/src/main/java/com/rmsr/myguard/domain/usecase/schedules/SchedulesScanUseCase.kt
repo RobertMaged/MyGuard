@@ -1,10 +1,16 @@
 package com.rmsr.myguard.domain.usecase.schedules
 
-import com.rmsr.myguard.domain.entity.*
-import com.rmsr.myguard.domain.repository.BreachRepository
+import com.rmsr.myguard.domain.entity.BreachId
+import com.rmsr.myguard.domain.entity.ScanRecord
+import com.rmsr.myguard.domain.entity.Schedule
+import com.rmsr.myguard.domain.entity.ScheduleId
+import com.rmsr.myguard.domain.entity.SearchQuery
+import com.rmsr.myguard.domain.entity.Session
+import com.rmsr.myguard.domain.entity.SessionId
 import com.rmsr.myguard.domain.repository.ScanRecordsRepository
 import com.rmsr.myguard.domain.repository.ScheduleRetrieveRepo
 import com.rmsr.myguard.domain.repository.SessionRepository
+import com.rmsr.myguard.domain.usecase.breaches.SearchForLeaksUseCase
 import com.rmsr.myguard.domain.utils.HistoryMode
 import com.rmsr.myguard.utils.component1
 import com.rmsr.myguard.utils.component2
@@ -18,7 +24,8 @@ import kotlin.math.roundToLong
 class SchedulesScanUseCase @Inject constructor(
     private val sessionRepository: SessionRepository,
     private val scheduleRetrieve: ScheduleRetrieveRepo,
-    private val breachRepository: BreachRepository,
+//    private val breachRepository: BreachRepository,
+    private val searchForLeaksUseCase: SearchForLeaksUseCase,
     private val scanRecordsRepository: ScanRecordsRepository,
 //    private val errorHandler: ErrorHandler,//TODO,
 ) {
@@ -100,7 +107,7 @@ class SchedulesScanUseCase @Inject constructor(
     }
 
     private fun searchForLeaksIds(query: SearchQuery): Maybe<List<BreachId>> {
-        return breachRepository.searchForLeaksIds(query, historyMode = HistoryMode.DISABLED)
+        return searchForLeaksUseCase.searchForLeaksIds(query, historyMode = HistoryMode.DISABLED)
             //just keep tracking for every request taken time to compute an average later.
             .materialize()
             .timeInterval()

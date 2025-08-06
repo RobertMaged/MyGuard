@@ -1,4 +1,5 @@
-<?xml version="1.0" encoding="utf-8"?><!--<layout xmlns:android="http://schemas.android.com/apk/res/android"-->
+<?xml version="1.0" encoding="utf-8"?>
+<!--<layout xmlns:android="http://schemas.android.com/apk/res/android"-->
 <!--    xmlns:app="http://schemas.android.com/apk/res-auto"-->
 <!--    xmlns:tools="http://schemas.android.com/tools"-->
 <!--    >-->
@@ -16,227 +17,237 @@
 
 <!--        android:background="@color/purple_700"-->
 <!--        android:background="#5C6BC0"-->
-<androidx.constraintlayout.motion.widget.MotionLayout xmlns:android="http://schemas.android.com/apk/res/android"
-    xmlns:app="http://schemas.android.com/apk/res-auto"
-    xmlns:tools="http://schemas.android.com/tools"
-    android:id="@+id/home_motion_layout"
-    style="@style/FragmentStyle"
-    android:layout_width="match_parent"
-    android:layout_height="match_parent"
-    android:clickable="true"
-    android:focusable="true"
-    android:focusableInTouchMode="true"
-    app:layoutDescription="@xml/fragment_email_scene"
-    tools:context="com.rmsr.myguard.presentation.ui.homefragment.HomeFragment">
+    <androidx.constraintlayout.motion.widget.MotionLayout
+        xmlns:android="http://schemas.android.com/apk/res/android"
+        xmlns:app="http://schemas.android.com/apk/res-auto"
+        xmlns:tools="http://schemas.android.com/tools"
+        android:id="@+id/home_motion_layout"
+        android:layout_height="match_parent"
+        android:layout_width="match_parent"
+        style="@style/FragmentStyle"
+        android:clickable="true"
+        android:focusable="true"
+        android:focusableInTouchMode="true"
+        tools:context="com.rmsr.myguard.presentation.ui.homefragment.HomeFragment"
+        app:layoutDescription="@xml/fragment_email_scene"
+        >
 
-    <ProgressBar
-        android:id="@+id/home_progress_bar"
-        android:layout_width="0dp"
-        android:layout_height="0dp"
-        android:background="@color/transparent"
-        android:elevation="@dimen/_4sdp"
-        android:indeterminate="true"
-        android:indeterminateDrawable="@drawable/custom_progressbar"
-        android:indeterminateDuration="1000"
-        android:paddingVertical="@dimen/_8sdp"
-        android:translationZ="@dimen/_4sdp"
-        android:visibility="gone"
-        app:layout_constraintBottom_toBottomOf="@id/home_submit_search_button"
-        app:layout_constraintEnd_toEndOf="@id/home_submit_search_button"
-        app:layout_constraintStart_toStartOf="@id/home_submit_search_button"
-        app:layout_constraintTop_toTopOf="@id/home_submit_search_button"
-        tools:visibility="visible" />
+        <View
+            android:id="@+id/view"
+            android:layout_width="0dp"
+            android:layout_height="0dp"
+            app:layout_constraintEnd_toEndOf="parent"
+            app:layout_constraintStart_toStartOf="parent"
+            app:layout_constraintTop_toTopOf="parent" />
 
-    <!--            style="?android:attr/progressBarStyle"-->
-    <TextView
-        android:id="@+id/home_welcome_info"
-        style="?attr/textAppearanceHeadline6"
-        android:layout_width="0dp"
-        android:layout_height="wrap_content"
-        android:layout_marginHorizontal="@dimen/_4sdp"
-        android:gravity="center"
-        android:lineSpacingMultiplier="1.2"
-        android:lines="2"
-        android:paddingHorizontal="@dimen/_4sdp"
-        android:paddingTop="@dimen/_20sdp"
-        android:paddingBottom="@dimen/_10sdp"
-        android:text="@string/home_frag_welcome_info"
-        android:textAlignment="center"
-        app:layout_constraintBottom_toTopOf="@id/material_group_category"
-        app:layout_constraintEnd_toEndOf="parent"
-        app:layout_constraintStart_toStartOf="parent"
-        app:layout_constraintTop_toTopOf="parent" />
-    <!--            android:visibility="@{myViewModel.isLoading() == true ? View.VISIBLE : View.GONE}"-->
+        <!--            style="?android:attr/progressBarStyle"-->
+        <ProgressBar
+            android:id="@+id/home_progress_bar"
+            android:layout_width="0dp"
+            android:layout_height="0dp"
+            android:indeterminate="true"
+            android:paddingVertical="@dimen/_8sdp"
+            android:background="@color/transparent"
+            android:indeterminateDrawable="@drawable/custom_progressbar"
+            android:indeterminateDuration="1000"
+            android:visibility="gone"
+            app:layout_constraintBottom_toBottomOf="@id/home_submit_search_button"
+            app:layout_constraintEnd_toEndOf="@id/home_submit_search_button"
+            app:layout_constraintStart_toStartOf="@id/home_submit_search_button"
+            app:layout_constraintTop_toTopOf="@id/home_submit_search_button"
+            android:translationZ="@dimen/_4sdp"
+            android:elevation="@dimen/_4sdp"
+            tools:visibility="visible" />
+<!--            android:visibility="@{myViewModel.isLoading() == true ? View.VISIBLE : View.GONE}"-->
 
-    <TextView
-        android:id="@+id/home_data_provider_note"
-        android:layout_width="0dp"
-        android:layout_height="wrap_content"
-        android:layout_marginHorizontal="@dimen/_4sdp"
-        android:autoLink="web"
-        android:background="@drawable/bottom_round_corners"
-        android:backgroundTint="?attr/colorOnBackground"
-        android:gravity="center_horizontal|center_vertical"
-        android:lines="1"
-        android:text="@string/have_i_been_pwned"
-        android:textColorLink="#673AB7"
-        android:visibility="invisible"
-        app:layout_constraintBottom_toBottomOf="@id/home_result_recycler_view"
-        app:layout_constraintEnd_toEndOf="@id/home_result_recycler_view"
-        app:layout_constraintStart_toStartOf="@id/home_result_recycler_view" />
+        <TextView
+            android:id="@+id/home_welcome_info"
+            android:layout_width="0dp"
+            android:layout_height="wrap_content"
+            android:layout_marginHorizontal="@dimen/_4sdp"
+            android:text="@string/home_frag_welcome_info"
+            android:gravity="center"
+            android:paddingHorizontal="@dimen/_4sdp"
+            android:paddingTop="@dimen/_20sdp"
+            android:paddingBottom="@dimen/_10sdp"
+            android:lines="2"
+            android:lineSpacingMultiplier="1.2"
+            style="?attr/textAppearanceHeadline6"
+            android:textAlignment="center"
+            app:layout_constraintEnd_toEndOf="parent"
+            app:layout_constraintStart_toStartOf="parent"
+            app:layout_constraintTop_toTopOf="parent"
+            app:layout_constraintBottom_toTopOf="@id/material_group_category"
+            />
 
 
-    <!--            android:layout_marginVertical="@dimen/_10sdp"-->
-    <View
-        android:id="@+id/view"
-        android:layout_width="0dp"
-        android:layout_height="0dp"
-        app:layout_constraintEnd_toEndOf="parent"
-        app:layout_constraintStart_toStartOf="parent"
-        app:layout_constraintTop_toTopOf="parent" />
-
-
-    <androidx.recyclerview.widget.RecyclerView
-        android:id="@+id/home_result_recycler_view"
-        android:layout_width="0dp"
-        android:layout_height="0dp"
-        android:layout_marginHorizontal="@dimen/_4sdp"
-        android:layout_marginTop="@dimen/_10sdp"
-        android:layout_marginBottom="@dimen/_4sdp"
-        android:background="@drawable/round_corners"
-        android:nestedScrollingEnabled="true"
-        android:paddingBottom="@dimen/_12sdp"
-        android:visibility="visible"
-        app:layoutManager="androidx.recyclerview.widget.LinearLayoutManager"
-        app:layout_constraintBottom_toBottomOf="parent"
-        app:layout_constraintEnd_toEndOf="parent"
-        app:layout_constraintStart_toStartOf="parent"
-        app:layout_constraintTop_toBottomOf="@+id/home_submit_search_button" />
-
-
-    <com.google.android.material.button.MaterialButton
-        android:id="@+id/home_submit_search_button"
-        android:layout_width="wrap_content"
-        android:layout_height="wrap_content"
-        android:paddingHorizontal="@dimen/_15sdp"
-        android:paddingVertical="@dimen/_10sdp"
-        android:text="@string/home_frag_search_button"
-        android:textSize="@dimen/_15ssp"
-        app:layout_constraintBottom_toTopOf="@id/home_result_recycler_view"
-        app:layout_constraintEnd_toEndOf="parent"
-        app:layout_constraintStart_toStartOf="parent"
-        app:layout_constraintTop_toBottomOf="@id/home_search_input_layout" />
-
-
-    <!--            android:layout_marginTop="@dimen/_25sdp"-->
-    <!--            android:layout_marginBottom="@dimen/_30sdp"-->
-    <com.google.android.material.button.MaterialButtonToggleGroup
-        android:id="@+id/material_group_sort"
-        android:layout_width="wrap_content"
-        android:layout_height="wrap_content"
-        android:layout_marginHorizontal="@dimen/_8sdp"
-
-        android:gravity="center_horizontal|center_vertical"
-        android:visibility="invisible"
-        app:checkedButton="@id/date_sort_material_group_item"
-        app:layout_constraintBottom_toTopOf="@id/home_search_input_layout"
-        app:layout_constraintEnd_toEndOf="parent"
-        app:layout_constraintStart_toStartOf="parent"
-        app:layout_constraintTop_toBottomOf="@id/home_welcome_info"
-        app:selectionRequired="true"
-        app:singleSelection="true">
-
-        <com.google.android.material.button.MaterialButton
-            android:id="@+id/name_sort_material_group_item"
-            style="@style/Widget.MaterialComponents.Button.OutlinedButton"
+<!--            android:layout_marginVertical="@dimen/_10sdp"-->
+        <com.google.android.material.button.MaterialButtonToggleGroup
+            android:id="@+id/material_group_category"
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
-            android:layout_marginHorizontal="@dimen/_20sdp"
-            android:text="@string/home_frag_name_sort_button" />
+            android:layout_marginHorizontal="@dimen/_8sdp"
+            app:layout_constraintStart_toStartOf="parent"
+            app:layout_constraintEnd_toEndOf="parent"
+            app:layout_constraintTop_toBottomOf="@id/home_welcome_info"
+            android:gravity="center_horizontal|center_vertical"
+            app:checkedButton="@id/email_material_group_item"
+            app:singleSelection="true"
+            app:selectionRequired="true"
+            >
 
-        <com.google.android.material.button.MaterialButton
-            android:id="@+id/date_sort_material_group_item"
-            style="@style/Widget.MaterialComponents.Button.OutlinedButton"
+            <com.google.android.material.button.MaterialButton
+                android:id="@+id/email_material_group_item"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                style="@style/Widget.MaterialComponents.Button.OutlinedButton"
+                android:text="@string/home_frag_email_category_button"/>
+
+            <com.google.android.material.button.MaterialButton
+                android:id="@+id/phone_material_group_item"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:layout_marginHorizontal="@dimen/_20sdp"
+                style="@style/Widget.MaterialComponents.Button.OutlinedButton"
+                android:text="@string/home_frag_phone_category_button"/>
+
+            <com.google.android.material.button.MaterialButton
+                android:id="@+id/domain_material_group_item"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                style="@style/Widget.MaterialComponents.Button.OutlinedButton"
+                android:text="@string/home_frag_domain_category_button"/>
+
+        </com.google.android.material.button.MaterialButtonToggleGroup>
+
+
+        <com.google.android.material.button.MaterialButtonToggleGroup
+            android:id="@+id/material_group_sort"
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
-            android:text="@string/home_frag_date_sort_button" />
+            android:layout_marginHorizontal="@dimen/_8sdp"
 
+            android:gravity="center_horizontal|center_vertical"
+            android:visibility="invisible"
+            app:checkedButton="@id/date_sort_material_group_item"
+            app:layout_constraintBottom_toTopOf="@id/home_search_input_layout"
+            app:layout_constraintEnd_toEndOf="parent"
+            app:layout_constraintStart_toStartOf="parent"
+            app:layout_constraintTop_toBottomOf="@id/home_welcome_info"
+            app:singleSelection="true"
+            app:selectionRequired="true">
+
+            <com.google.android.material.button.MaterialButton
+                android:id="@+id/name_sort_material_group_item"
+                style="@style/Widget.MaterialComponents.Button.OutlinedButton"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:layout_marginHorizontal="@dimen/_20sdp"
+                android:text="@string/home_frag_name_sort_button" />
+
+            <com.google.android.material.button.MaterialButton
+                android:id="@+id/date_sort_material_group_item"
+                style="@style/Widget.MaterialComponents.Button.OutlinedButton"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:text="@string/home_frag_date_sort_button" />
+
+            <com.google.android.material.button.MaterialButton
+                android:id="@+id/pwned_count_sort_material_group_item"
+                style="@style/Widget.MaterialComponents.Button.OutlinedButton"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:text="@string/home_frag_pwned_count_sort_button" />
+
+        </com.google.android.material.button.MaterialButtonToggleGroup>
+
+
+
+        <com.google.android.material.textfield.TextInputLayout
+            android:id="@+id/home_search_input_layout"
+            android:layout_width="0dp"
+            android:layout_height="wrap_content"
+            android:layout_marginHorizontal="@dimen/_8sdp"
+            android:layout_marginVertical="@dimen/_20sdp"
+            android:hint="@string/home_frag_email_hint"
+            style="@style/ThemeOverlay.Design.TextInputEditText.MyInputTheme"
+            android:autofillHints="emailAddress|phone"
+            app:layout_constraintEnd_toEndOf="parent"
+            app:layout_constraintStart_toStartOf="parent"
+            app:layout_constraintTop_toBottomOf="@id/material_group_category"
+            app:layout_constraintBottom_toTopOf="@id/home_submit_search_button"
+            app:endIconMode="custom"
+            app:endIconDrawable="@drawable/ic_info"
+            >
+
+            <com.google.android.material.textfield.TextInputEditText
+                android:layout_width="match_parent"
+                android:imeOptions="actionSearch"
+                android:layout_height="match_parent"
+                android:inputType="textEmailAddress"
+                android:backgroundTint="?attr/colorOnBackground"
+                android:textSize="@dimen/_15ssp" />
+            <!--                style="@style/EditTextStyle"-->
+            <!--                android:background="@drawable/round_corners"-->
+
+        </com.google.android.material.textfield.TextInputLayout>
+
+
+<!--            android:layout_marginTop="@dimen/_25sdp"-->
+<!--            android:layout_marginBottom="@dimen/_30sdp"-->
         <com.google.android.material.button.MaterialButton
-            android:id="@+id/pwned_count_sort_material_group_item"
-            style="@style/Widget.MaterialComponents.Button.OutlinedButton"
+            android:id="@+id/home_submit_search_button"
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
-            android:text="@string/home_frag_pwned_count_sort_button" />
+            android:text="@string/home_frag_search_button"
+            android:textSize="@dimen/_15ssp"
+            android:paddingVertical="@dimen/_10sdp"
+            android:paddingHorizontal="@dimen/_15sdp"
+            app:layout_constraintEnd_toEndOf="parent"
+            app:layout_constraintStart_toStartOf="parent"
+            app:layout_constraintTop_toBottomOf="@id/home_search_input_layout"
+            app:layout_constraintBottom_toTopOf="@id/home_result_recycler_view"
+            />
 
-    </com.google.android.material.button.MaterialButtonToggleGroup>
+
+        <androidx.recyclerview.widget.RecyclerView
+            android:id="@+id/home_result_recycler_view"
+            android:layout_width="0dp"
+            android:layout_height="0dp"
+            android:layout_marginHorizontal="@dimen/_4sdp"
+            android:layout_marginBottom="@dimen/_4sdp"
+            android:layout_marginTop="@dimen/_10sdp"
+            android:visibility="visible"
+            android:background="@drawable/round_corners"
+            app:layoutManager="androidx.recyclerview.widget.LinearLayoutManager"
+            app:layout_constraintEnd_toEndOf="parent"
+            app:layout_constraintStart_toStartOf="parent"
+            app:layout_constraintTop_toBottomOf="@+id/home_submit_search_button"
+            app:layout_constraintBottom_toBottomOf="parent"
+            android:nestedScrollingEnabled="true"
+            android:paddingBottom="@dimen/_12sdp"
+            />
 
 
-    <com.google.android.material.button.MaterialButtonToggleGroup
-        android:id="@+id/material_group_category"
-        android:layout_width="wrap_content"
-        android:layout_height="wrap_content"
-        android:layout_marginHorizontal="@dimen/_8sdp"
-        android:gravity="center_horizontal|center_vertical"
-        app:checkedButton="@id/email_material_group_item"
-        app:layout_constraintEnd_toEndOf="parent"
-        app:layout_constraintStart_toStartOf="parent"
-        app:layout_constraintTop_toBottomOf="@id/home_welcome_info"
-        app:selectionRequired="true"
-        app:singleSelection="true">
-
-        <com.google.android.material.button.MaterialButton
-            android:id="@+id/email_material_group_item"
-            style="@style/Widget.MaterialComponents.Button.OutlinedButton"
-            android:layout_width="wrap_content"
+        <TextView
+            android:id="@+id/home_data_provider_note"
+            android:layout_width="0dp"
             android:layout_height="wrap_content"
-            android:text="@string/home_frag_email_category_button" />
-
-        <com.google.android.material.button.MaterialButton
-            android:id="@+id/phone_material_group_item"
-            style="@style/Widget.MaterialComponents.Button.OutlinedButton"
-            android:layout_width="wrap_content"
-            android:layout_height="wrap_content"
-            android:layout_marginHorizontal="@dimen/_20sdp"
-            android:text="@string/home_frag_phone_category_button" />
-
-        <com.google.android.material.button.MaterialButton
-            android:id="@+id/domain_material_group_item"
-            style="@style/Widget.MaterialComponents.Button.OutlinedButton"
-            android:layout_width="wrap_content"
-            android:layout_height="wrap_content"
-            android:text="@string/home_frag_domain_category_button" />
-
-    </com.google.android.material.button.MaterialButtonToggleGroup>
-
-
-    <com.google.android.material.textfield.TextInputLayout
-        android:id="@+id/home_search_input_layout"
-        style="@style/ThemeOverlay.Design.TextInputEditText.MyInputTheme"
-        android:layout_width="0dp"
-        android:layout_height="wrap_content"
-        android:layout_marginHorizontal="@dimen/_8sdp"
-        android:layout_marginVertical="@dimen/_20sdp"
-        android:autofillHints="emailAddress|phone"
-        android:hint="@string/home_frag_email_hint"
-        app:endIconDrawable="@drawable/ic_info"
-        app:endIconMode="custom"
-        app:layout_constraintBottom_toTopOf="@id/home_submit_search_button"
-        app:layout_constraintEnd_toEndOf="parent"
-        app:layout_constraintStart_toStartOf="parent"
-        app:layout_constraintTop_toBottomOf="@id/material_group_category">
-
-        <com.google.android.material.textfield.TextInputEditText
-            android:layout_width="match_parent"
-            android:layout_height="match_parent"
+            android:autoLink="web"
             android:backgroundTint="?attr/colorOnBackground"
-            android:imeOptions="actionSearch"
-            android:inputType="textEmailAddress"
-            android:textSize="@dimen/_15ssp" />
-        <!--                style="@style/EditTextStyle"-->
-        <!--                android:background="@drawable/round_corners"-->
-
-    </com.google.android.material.textfield.TextInputLayout>
-</androidx.constraintlayout.motion.widget.MotionLayout><!--</layout>-->
+            android:gravity="center_horizontal|center_vertical"
+            android:lines="1"
+            android:text="@string/have_i_been_pwned"
+            android:textColorLink="#673AB7"
+            android:visibility="invisible"
+            android:background="@drawable/bottom_round_corners"
+            android:layout_marginHorizontal="@dimen/_4sdp"
+            app:layout_constraintEnd_toEndOf="@id/home_result_recycler_view"
+            app:layout_constraintStart_toStartOf="@id/home_result_recycler_view"
+            app:layout_constraintBottom_toBottomOf="@id/home_result_recycler_view"
+            />
+    </androidx.constraintlayout.motion.widget.MotionLayout>
+<!--</layout>-->
 
 
     <!--                    android:focusedByDefault="true"-->

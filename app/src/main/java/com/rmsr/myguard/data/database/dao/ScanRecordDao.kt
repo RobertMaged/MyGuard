@@ -11,30 +11,23 @@ import org.jetbrains.annotations.TestOnly
 @Dao
 abstract class ScanRecordDao {
 
-    private val record = ScheduleScanRecordEntity.SCHEMA
-    private val breach = BreachEntity.SCHEMA
-    private val schedule = ScheduleEntity.SCHEMA
-    private val query = QueryEntity.SCHEMA
-    private val session = ScanSessionEntity.SCHEMA
-
-
     @Insert(onConflict = OnConflictStrategy.IGNORE)
     abstract fun insert(scanRecords: List<ScheduleScanRecordEntity>): Completable
 
     @Update
     abstract fun update(scanRecords: List<ScheduleScanRecordEntity>): Completable
 
-    @Query("UPDATE ${record.TABLE_NAME} SET ${record.NOTIFY_TIME} = CURRENT_TIMESTAMP, ${record.USER_NOTIFIED} = $TRUE WHERE ${record.SESSION_ID} =:sessionId")
+    @Query("UPDATE ${ScheduleScanRecordEntity.SCHEMA.TABLE_NAME} SET ${ScheduleScanRecordEntity.SCHEMA.NOTIFY_TIME} = CURRENT_TIMESTAMP, ${ScheduleScanRecordEntity.SCHEMA.USER_NOTIFIED} = $TRUE WHERE ${ScheduleScanRecordEntity.SCHEMA.SESSION_ID} =:sessionId")
     abstract fun updateRecordsNotified(sessionId: Long): Completable
 
-    @Query("SELECT ${record.TABLE_NAME}.* FROM ${record.TABLE_NAME} WHERE ${record.SESSION_ID} =:sessionId")
+    @Query("SELECT ${ScheduleScanRecordEntity.SCHEMA.TABLE_NAME}.* FROM ${ScheduleScanRecordEntity.SCHEMA.TABLE_NAME} WHERE ${ScheduleScanRecordEntity.SCHEMA.SESSION_ID} =:sessionId")
     abstract fun getSessionRecords(sessionId: Long): Maybe<List<ScheduleScanRecordEntity>>
 
 
-    @Query("SELECT ${record.TABLE_NAME}.* FROM ${record.TABLE_NAME} WHERE ${record.SCHEDULE_ID} =:scheduleId")
+    @Query("SELECT ${ScheduleScanRecordEntity.SCHEMA.TABLE_NAME}.* FROM ${ScheduleScanRecordEntity.SCHEMA.TABLE_NAME} WHERE ${ScheduleScanRecordEntity.SCHEMA.SCHEDULE_ID} =:scheduleId")
     abstract fun getScheduleRecords(scheduleId: Long): Maybe<List<ScheduleScanRecordEntity>>
 
-    @Query("SELECT ${record.TABLE_NAME}.* FROM ${record.TABLE_NAME}  WHERE ${record.SCHEDULE_ID} IN (:schedulesIds)")
+    @Query("SELECT ${ScheduleScanRecordEntity.SCHEMA.TABLE_NAME}.* FROM ${ScheduleScanRecordEntity.SCHEMA.TABLE_NAME}  WHERE ${ScheduleScanRecordEntity.SCHEMA.SCHEDULE_ID} IN (:schedulesIds)")
     abstract fun observeSchedulesRecords(schedulesIds: List<Long>): Flowable<List<ScheduleScanRecordEntity>>
 
     ///////////////////////// relational /////////////////////////////////
@@ -42,39 +35,39 @@ abstract class ScanRecordDao {
     /**
      * if user acknowledged there for he must be notified too.
      */
-    @Query("UPDATE ${record.TABLE_NAME} SET ${record.ACKNOWLEDGE_TIME} = CASE WHEN ${record.ACKNOWLEDGE_TIME} = 0 THEN CURRENT_TIMESTAMP ELSE ${record.ACKNOWLEDGE_TIME} END, ${record.USER_ACKNOWLEDGED} = $TRUE WHERE ${record.SCHEDULE_ID} =:scheduleId")
+    @Query("UPDATE ${ScheduleScanRecordEntity.SCHEMA.TABLE_NAME} SET ${ScheduleScanRecordEntity.SCHEMA.ACKNOWLEDGE_TIME} = CASE WHEN ${ScheduleScanRecordEntity.SCHEMA.ACKNOWLEDGE_TIME} = 0 THEN CURRENT_TIMESTAMP ELSE ${ScheduleScanRecordEntity.SCHEMA.ACKNOWLEDGE_TIME} END, ${ScheduleScanRecordEntity.SCHEMA.USER_ACKNOWLEDGED} = $TRUE WHERE ${ScheduleScanRecordEntity.SCHEMA.SCHEDULE_ID} =:scheduleId")
     abstract fun setScheduleRecordsAcknowledged(scheduleId: Long): Completable
 
 
-    @Query("SELECT ${breach.ID} FROM ${breach.TABLE_NAME} INNER JOIN ${record.TABLE_NAME} ON ${record.BREACH_ID} = ${breach.ID} WHERE ${record.SCHEDULE_ID} =:scheduleId")
+    @Query("SELECT ${BreachEntity.SCHEMA.ID} FROM ${BreachEntity.SCHEMA.TABLE_NAME} INNER JOIN ${ScheduleScanRecordEntity.SCHEMA.TABLE_NAME} ON ${ScheduleScanRecordEntity.SCHEMA.BREACH_ID} = ${BreachEntity.SCHEMA.ID} WHERE ${ScheduleScanRecordEntity.SCHEMA.SCHEDULE_ID} =:scheduleId")
     abstract fun getScheduleAllBreachesIds(scheduleId: Long): Maybe<List<Long>>
 
     @Transaction
-    @Query("SELECT ${breach.ID} FROM ${breach.TABLE_NAME} INNER JOIN ${record.TABLE_NAME} ON ${record.BREACH_ID} = ${breach.ID} WHERE ${record.SCHEDULE_ID} =:scheduleId AND ${record.USER_ACKNOWLEDGED} = $FALSE")
+    @Query("SELECT ${BreachEntity.SCHEMA.ID} FROM ${BreachEntity.SCHEMA.TABLE_NAME} INNER JOIN ${ScheduleScanRecordEntity.SCHEMA.TABLE_NAME} ON ${ScheduleScanRecordEntity.SCHEMA.BREACH_ID} = ${BreachEntity.SCHEMA.ID} WHERE ${ScheduleScanRecordEntity.SCHEMA.SCHEDULE_ID} =:scheduleId AND ${ScheduleScanRecordEntity.SCHEMA.USER_ACKNOWLEDGED} = $FALSE")
     abstract fun getScheduleUnacknowledgedBreachesIds(scheduleId: Long): Maybe<List<Long>>
 
 
     @Suppress("Maybe refactored.")
-    @Query("SELECT ${schedule.ID}, ${breach.ID} FROM ${schedule.TABLE_NAME} LEFT OUTER JOIN ${record.TABLE_NAME} ON ${record.SCHEDULE_ID} = ${schedule.ID} AND ${record.USER_ACKNOWLEDGED} = $FALSE LEFT OUTER JOIN ${breach.TABLE_NAME} ON ${breach.ID} = ${record.BREACH_ID} WHERE ${schedule.ID} IN (:schedulesIds) ")
-    @MapInfo(keyColumn = schedule.ID, valueColumn = breach.ID)
+    @Query("SELECT ${ScheduleEntity.SCHEMA.ID}, ${BreachEntity.SCHEMA.ID} FROM ${ScheduleEntity.SCHEMA.TABLE_NAME} LEFT OUTER JOIN ${ScheduleScanRecordEntity.SCHEMA.TABLE_NAME} ON ${ScheduleScanRecordEntity.SCHEMA.SCHEDULE_ID} = ${ScheduleEntity.SCHEMA.ID} AND ${ScheduleScanRecordEntity.SCHEMA.USER_ACKNOWLEDGED} = $FALSE LEFT OUTER JOIN ${BreachEntity.SCHEMA.TABLE_NAME} ON ${BreachEntity.SCHEMA.ID} = ${ScheduleScanRecordEntity.SCHEMA.BREACH_ID} WHERE ${ScheduleEntity.SCHEMA.ID} IN (:schedulesIds) ")
+    @MapInfo(keyColumn = ScheduleEntity.SCHEMA.ID, valueColumn = BreachEntity.SCHEMA.ID)
     abstract fun getSchedulesUnacknowledgedBreachesIds(schedulesIds: List<Long>): Maybe<Map<Long, List<Long>>>
 
     @Suppress("Not Used")
-    @Query("SELECT ${breach.ID} FROM ${breach.TABLE_NAME} INNER JOIN ${record.TABLE_NAME} ON ${record.BREACH_ID} = ${breach.ID} WHERE ${record.SCHEDULE_ID} =:scheduleId AND ${record.USER_NOTIFIED} = $FALSE")
+    @Query("SELECT ${BreachEntity.SCHEMA.ID} FROM ${BreachEntity.SCHEMA.TABLE_NAME} INNER JOIN ${ScheduleScanRecordEntity.SCHEMA.TABLE_NAME} ON ${ScheduleScanRecordEntity.SCHEMA.BREACH_ID} = ${BreachEntity.SCHEMA.ID} WHERE ${ScheduleScanRecordEntity.SCHEMA.SCHEDULE_ID} =:scheduleId AND ${ScheduleScanRecordEntity.SCHEMA.USER_NOTIFIED} = $FALSE")
     abstract fun getScheduleUnNotifiedLeaksBreachesIds(scheduleId: Long): Maybe<List<Long>>
 
 
-    @Query("SELECT ${breach.ID} FROM ${breach.TABLE_NAME} INNER JOIN ${record.TABLE_NAME} ON ${record.BREACH_ID} = ${breach.ID} WHERE ${record.SESSION_ID} = (SELECT i FROM (SELECT ${session.ID} as i, MAX(${session.CREATED}) FROM ${session.TABLE_NAME})) AND ${record.USER_NOTIFIED} = $FALSE")
+    @Query("SELECT ${BreachEntity.SCHEMA.ID} FROM ${BreachEntity.SCHEMA.TABLE_NAME} INNER JOIN ${ScheduleScanRecordEntity.SCHEMA.TABLE_NAME} ON ${ScheduleScanRecordEntity.SCHEMA.BREACH_ID} = ${BreachEntity.SCHEMA.ID} WHERE ${ScheduleScanRecordEntity.SCHEMA.SESSION_ID} = (SELECT i FROM (SELECT ${ScanSessionEntity.SCHEMA.ID} as i, MAX(${ScanSessionEntity.SCHEMA.CREATED}) FROM ${ScanSessionEntity.SCHEMA.TABLE_NAME})) AND ${ScheduleScanRecordEntity.SCHEMA.USER_NOTIFIED} = $FALSE")
     abstract fun getLastSessionUnNotifiedLeaksIds(): Maybe<List<Long>>
 
     @Suppress("Stay", "Not Used")
-    @Query("SELECT ${breach.ID} FROM ${breach.TABLE_NAME} INNER JOIN ${record.TABLE_NAME} ON ${record.BREACH_ID} = ${breach.ID} WHERE ${record.SESSION_ID} IS NOT NULL AND ${record.USER_NOTIFIED} = $FALSE")
+    @Query("SELECT ${BreachEntity.SCHEMA.ID} FROM ${BreachEntity.SCHEMA.TABLE_NAME} INNER JOIN ${ScheduleScanRecordEntity.SCHEMA.TABLE_NAME} ON ${ScheduleScanRecordEntity.SCHEMA.BREACH_ID} = ${BreachEntity.SCHEMA.ID} WHERE ${ScheduleScanRecordEntity.SCHEMA.SESSION_ID} IS NOT NULL AND ${ScheduleScanRecordEntity.SCHEMA.USER_NOTIFIED} = $FALSE")
     abstract fun getAllUnNotifiedLeaks(): Maybe<List<Long>>
 
-    @Query("SELECT ${breach.ID} FROM ${breach.TABLE_NAME} INNER JOIN ${record.TABLE_NAME} ON ${record.BREACH_ID} = ${breach.ID} WHERE ${record.SESSION_ID} =:sessionId AND ${record.USER_NOTIFIED} = $FALSE")
+    @Query("SELECT ${BreachEntity.SCHEMA.ID} FROM ${BreachEntity.SCHEMA.TABLE_NAME} INNER JOIN ${ScheduleScanRecordEntity.SCHEMA.TABLE_NAME} ON ${ScheduleScanRecordEntity.SCHEMA.BREACH_ID} = ${BreachEntity.SCHEMA.ID} WHERE ${ScheduleScanRecordEntity.SCHEMA.SESSION_ID} =:sessionId AND ${ScheduleScanRecordEntity.SCHEMA.USER_NOTIFIED} = $FALSE")
     abstract fun getSessionUnNotifiedLeaksIds(sessionId: Long): Maybe<List<Long>>
 
-    @Query("SELECT ${breach.ID} FROM ${breach.TABLE_NAME} INNER JOIN ${record.TABLE_NAME} ON ${record.BREACH_ID} = ${breach.ID} WHERE ${record.SESSION_ID} =:sessionId")
+    @Query("SELECT ${BreachEntity.SCHEMA.ID} FROM ${BreachEntity.SCHEMA.TABLE_NAME} INNER JOIN ${ScheduleScanRecordEntity.SCHEMA.TABLE_NAME} ON ${ScheduleScanRecordEntity.SCHEMA.BREACH_ID} = ${BreachEntity.SCHEMA.ID} WHERE ${ScheduleScanRecordEntity.SCHEMA.SESSION_ID} =:sessionId")
     abstract fun getSessionAllLeaksIds(sessionId: Long): Maybe<List<Long>>
 
     ////////////////////////
@@ -82,7 +75,7 @@ abstract class ScanRecordDao {
     ////////////////////////
 
     @TestOnly
-    @Query("SELECT ${record.TABLE_NAME}.* FROM ${record.TABLE_NAME}")
+    @Query("SELECT ${ScheduleScanRecordEntity.SCHEMA.TABLE_NAME}.* FROM ${ScheduleScanRecordEntity.SCHEMA.TABLE_NAME}")
     abstract fun allRecords(): Maybe<List<ScheduleScanRecordEntity>>
 
     companion object {

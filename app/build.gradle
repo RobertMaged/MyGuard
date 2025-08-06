@@ -1,35 +1,43 @@
 plugins {
-    id 'com.android.application'
+    id("com.android.application")
+    id("org.jetbrains.kotlin.android")
+    id("org.jetbrains.kotlin.kapt")
+    id("org.jetbrains.kotlin.plugin.compose")
+    id("com.google.dagger.hilt.android")
+
+    id("com.google.gms.google-services")
+    id("com.google.firebase.crashlytics")
+    id("com.google.firebase.firebase-perf")
 }
 
-apply plugin: 'kotlin-android'
-apply plugin: 'kotlin-kapt'
-apply plugin: 'com.google.gms.google-services'
-apply plugin: 'dagger.hilt.android.plugin'
 apply plugin: 'kotlin-parcelize'
 apply plugin: "androidx.navigation.safeargs"
 
-
+kotlin {
+    jvmToolchain(17)
+}
 android {
-    compileSdkVersion 32
+    compileSdk 35
+    namespace "com.rmsr.myguard"
 
     defaultConfig {
         applicationId "com.rmsr.myguard"
-        minSdkVersion 21
-        targetSdkVersion 32
-        versionCode 12
-        versionName "2.0.8"
+        minSdkVersion 23
+        targetSdk 35
+        versionCode 17
+        versionName "2.1.6"
 
         manifestPlaceholders = [appLabel: "MyGuard"]
         multiDexEnabled true
 
 
-//        testInstrumentationRunner "androidx.test.runner.AndroidJUnitRunner"
         testInstrumentationRunner "com.rmsr.myguard.HiltTestRunner"
         // room export schema
         javaCompileOptions {
             annotationProcessorOptions {
-                arguments += ["room.schemaLocation": "$projectDir/schemas".toString()]
+                arguments += ["room.schemaLocation": "$projectDir/schemas".toString(),
+                              "room.incremental"   : "true"
+                ]
             }
         }
     }
@@ -38,19 +46,17 @@ android {
         viewBinding true
         compose true
     }
-    composeOptions {
-        kotlinCompilerExtensionVersion = "1.3.0"
-    }
+    
 
     def localProperties = new Properties()
     localProperties.load(new FileInputStream(rootProject.file("local.properties")))
 
     signingConfigs {
         release {
-            storeFile new File(localProperties.getProperty('storeFile').replace('"', ''))
-            storePassword localProperties.getProperty('storePassword').replace('"', '')
-            keyAlias localProperties.getProperty('keyAlias').replace('"', '')
-            keyPassword localProperties.getProperty('keyPassword').replace('"', '')
+            storeFile new File(localProperties['storeFile'])
+            storePassword localProperties['storePassword']
+            keyAlias localProperties['keyAlias']
+            keyPassword localProperties['keyPassword']
         }
     }
 
@@ -75,7 +81,7 @@ android {
         }
     }
 
-    flavorDimensions "backendAuthState"
+    flavorDimensions += "backendAuthState"
     productFlavors {
 
         auth {
@@ -87,8 +93,12 @@ android {
             dimension "backendAuthState"
             versionNameSuffix = "-NO_AUTH"
 
-            buildConfigField 'String', "HIBP_AUTH", localProperties['hibpAuth']
-            buildConfigField 'String', "HIBP_PINS", localProperties['pins']
+            buildFeatures{
+                buildConfig true
+            }
+
+            buildConfigField 'String', "HIBP_AUTH", '"' + localProperties['hibpAuth'] + '"'
+            buildConfigField 'String', "HIBP_PINS", '"' + localProperties['pins'] + '"'
 
         }
     }
@@ -104,111 +114,123 @@ android {
     compileOptions {
         //to support java 8 apis on old devices
         coreLibraryDesugaringEnabled true
-
-        sourceCompatibility JavaVersion.VERSION_1_8
-        targetCompatibility JavaVersion.VERSION_1_8
     }
-    kotlinOptions {
-        jvmTarget = JavaVersion.VERSION_1_8.toString()
-//        useIR = true
-    }
+    packaging {
+        resources.excludes += "/META-INF/{AL2.0,LGPL2.1}"
 
-    //this section is for testing with espresso core 3.4.0, can be deleted and downgrade to 3.3.0
-    configurations.all {
-        resolutionStrategy {
-            force 'androidx.test:monitor:1.4.0'
-            //late add cause other error
-            exclude module: "kotlinx-coroutines-debug"
+        // exclude mockk libs that case instrument tests fails
+        resources.excludes += "META-INF/LICENSE.md"
+        resources.excludes += "META-INF/LICENSE-notice.md"
+
+    }
+    kapt {
+        correctErrorTypes = true
+        useBuildCache = true
+    }
+    testOptions {
+        managedDevices {
+            localDevices {
+                resizeableApi33 {
+                    device = "Pixel 2"
+                    // Use only API levels 27 and higher.
+                    apiLevel = 33
+                    // To include Google services, use "google".
+                    systemImageSource = "aosp-atd"
+                    require64Bit = false
+                }
+            }
         }
     }
 }
 
 dependencies {
     //to support java 8 apis on old devices
-    coreLibraryDesugaring 'com.android.tools:desugar_jdk_libs:1.1.6'
+    coreLibraryDesugaring 'com.android.tools:desugar_jdk_libs:2.1.5'
 
-    implementation 'androidx.fragment:fragment-ktx:1.5.1'
-    implementation 'androidx.appcompat:appcompat:1.4.2'
-    implementation 'com.google.android.material:material:1.6.1'
-    implementation 'androidx.constraintlayout:constraintlayout:2.1.4'
+    implementation 'androidx.fragment:fragment-ktx:1.8.8'
+    implementation 'androidx.appcompat:appcompat:1.7.1'
+    implementation 'com.google.android.material:material:1.12.0'
+    implementation 'androidx.constraintlayout:constraintlayout:2.2.1'
     implementation 'androidx.legacy:legacy-support-v4:1.0.0'
 
 
 // Compose
-    implementation "androidx.compose.ui:ui:$composeVersion"
-    implementation "androidx.compose.ui:ui-tooling:$composeVersion"
-    implementation "androidx.compose.foundation:foundation:$composeVersion"
-    implementation "androidx.compose.foundation:foundation-layout:$composeVersion"
-    implementation "androidx.compose.ui:ui-tooling-preview:$composeVersion"
-    implementation "androidx.compose.compiler:compiler:1.3.0"
-    implementation "androidx.compose.material:material:$composeVersion"
-    implementation "androidx.compose.runtime:runtime:$composeVersion"
-    //to use our app theme as MDC
-    implementation 'com.google.android.material:compose-theme-adapter:1.1.15'
+    implementation platform('androidx.compose:compose-bom:2025.07.00')
 
-    implementation "androidx.compose.ui:ui-viewbinding:$composeVersion"
+    implementation "androidx.compose.ui:ui"
+    implementation "androidx.compose.ui:ui-tooling"
+    implementation "androidx.compose.foundation:foundation"
+    implementation "androidx.compose.foundation:foundation-layout"
+    implementation "androidx.compose.ui:ui-tooling-preview"
+    implementation "androidx.compose.material:material"
+    implementation "androidx.compose.runtime:runtime"
+    //to use our app theme as MDC
+    implementation 'com.google.android.material:compose-theme-adapter:1.2.1'
+
+    implementation "androidx.compose.ui:ui-viewbinding"
     // Material design icons
-    implementation "androidx.compose.material:material-icons-core:$composeVersion"
-    implementation "androidx.compose.material:material-icons-extended:$composeVersion"
+    implementation "androidx.compose.material:material-icons-core"
+    implementation "androidx.compose.material:material-icons-extended"
     // Integration with observables
-    implementation "androidx.compose.runtime:runtime-livedata:$composeVersion"
-    implementation "androidx.compose.runtime:runtime-rxjava3:$composeVersion"
+    implementation "androidx.compose.runtime:runtime-livedata"
+    implementation "androidx.compose.runtime:runtime-rxjava3"
     // Integration with activities
-    implementation 'androidx.activity:activity-compose:1.5.1'
+    implementation 'androidx.activity:activity-compose:1.10.1'
     // Compose Integration with ViewModels
-    implementation 'androidx.lifecycle:lifecycle-viewmodel-compose:2.5.1'
+    implementation 'androidx.lifecycle:lifecycle-viewmodel-compose:2.9.2'
+
+    androidTestImplementation platform('androidx.compose:compose-bom:2025.07.00')
     // UI Tests
-    androidTestImplementation "androidx.compose.ui:ui-test-junit4:$composeVersion"
+    androidTestImplementation "androidx.compose.ui:ui-test-junit4"
 
     // Local unit tests
-    testImplementation "androidx.test:core:1.4.0"
-    testImplementation "androidx.test:core-ktx:1.4.0"
     testImplementation "junit:junit:4.13.2"
-    testImplementation 'org.assertj:assertj-core:3.23.1'
-    testImplementation "androidx.arch.core:core-testing:2.1.0"
-    testImplementation "com.google.truth:truth:1.1.3"
-    testImplementation "com.squareup.okhttp3:mockwebserver:4.10.0"
-    testImplementation 'io.mockk:mockk:1.12.5'
-    testImplementation "androidx.test.ext:junit-ktx:1.1.3"
-    testImplementation 'org.robolectric:robolectric:4.8.1'
+    testImplementation 'org.assertj:assertj-core:3.27.3'
+    testImplementation 'com.google.truth:truth:1.4.4'
+    testImplementation 'com.squareup.okhttp3:mockwebserver:5.1.0'
+    testImplementation 'io.mockk:mockk:1.14.5'
+    testImplementation 'org.robolectric:robolectric:4.15.1'
 
 
-    androidTestImplementation 'androidx.test:runner:1.4.0'
-    androidTestImplementation 'androidx.test:rules:1.4.0'
-    androidTestImplementation 'androidx.test.ext:junit:1.1.3'
-    androidTestImplementation 'androidx.test.espresso:espresso-core:3.4.0'
-    androidTestImplementation 'com.android.support.test.espresso:espresso-contrib:3.4.0'
+
+    androidTestImplementation 'androidx.test:core-ktx:1.6.1'
+    androidTestImplementation "androidx.arch.core:core-testing:2.2.0"
+    androidTestImplementation 'androidx.test.ext:junit-ktx:1.2.1'
+    androidTestImplementation 'androidx.test:rules:1.6.1'
+    androidTestImplementation 'androidx.test.ext:junit:1.2.1'
+    androidTestImplementation 'androidx.test.espresso:espresso-core:3.6.1'
+    androidTestImplementation 'androidx.test.espresso:espresso-contrib:3.6.1'
     // Instrumentation tests
+    // Assertions
+    androidTestImplementation 'androidx.test.ext:truth:1.6.0'
     androidTestImplementation "com.google.dagger:hilt-android-testing:$hilt_version"
-    debugImplementation "androidx.compose.ui:ui-test-manifest:$composeVersion"
+    debugImplementation "androidx.compose.ui:ui-test-manifest"
     kaptAndroidTest "com.google.dagger:hilt-android-compiler:$hilt_version"
-    androidTestImplementation "androidx.arch.core:core-testing:2.1.0"
-    androidTestImplementation "com.google.truth:truth:1.1.3"
-    androidTestImplementation 'org.assertj:assertj-core:3.23.1'
-    androidTestImplementation 'androidx.test.ext:junit:1.1.3'
-    androidTestImplementation 'androidx.test:core-ktx:1.4.0'
-    androidTestImplementation "com.squareup.okhttp3:mockwebserver:4.9.1"
-    androidTestImplementation 'io.mockk:mockk-android:1.12.5'
-    androidTestImplementation 'androidx.test:runner:1.4.0'
-    debugImplementation 'androidx.fragment:fragment-testing:1.5.1'
+    androidTestImplementation 'com.squareup.okhttp3:mockwebserver:5.1.0'
+    androidTestImplementation 'io.mockk:mockk-android:1.14.5'
+    androidTestImplementation 'androidx.test:runner:1.6.2'
+    debugImplementation 'androidx.fragment:fragment-testing:1.8.8'
+    debugImplementation 'androidx.test:monitor:1.7.2'
 
-//Splash screen Api
-    implementation 'androidx.core:core-splashscreen:1.0.0'
+    //Splash screen Api
+    implementation 'androidx.core:core-splashscreen:1.0.1'
 
     //hilt
     implementation "com.google.dagger:hilt-android:$hilt_version"
     kapt "com.google.dagger:hilt-compiler:$hilt_version"
     //hilt helper
-    implementation 'androidx.hilt:hilt-navigation-fragment:1.0.0'   //navigation
+    implementation 'androidx.hilt:hilt-navigation-fragment:1.2.0'   //navigation
     //support work manager
-    implementation 'androidx.hilt:hilt-work:1.0.0'
-    kapt 'androidx.hilt:hilt-compiler:1.0.0'     //work manager
+    implementation 'androidx.hilt:hilt-work:1.2.0'
+    kapt 'androidx.hilt:hilt-compiler:1.2.0'     //work manager
 
 
     //Retrofit
 
-    def retrofit_version = '2.9.0'
+    def retrofit_version = '3.0.0'
     implementation "com.squareup.retrofit2:retrofit:$retrofit_version"
+    implementation('com.squareup.okhttp3:logging-interceptor:5.1.0')
+
     //Gson converter
     implementation "com.squareup.retrofit2:converter-gson:$retrofit_version"
     //RxJava3 converter
@@ -217,22 +239,22 @@ dependencies {
     implementation "com.squareup.retrofit2:converter-scalars:$retrofit_version"
 
     //Room
-    def room_version = '2.4.3'
+    def room_version = '2.7.2'
     implementation "androidx.room:room-runtime:$room_version"
     kapt "androidx.room:room-compiler:$room_version"
     implementation "androidx.room:room-rxjava3:$room_version"
-    implementation "androidx.room:room-ktx:$room_version"
 
     //Gson
-    implementation 'com.google.code.gson:gson:2.9.1'
+    implementation 'com.google.code.gson:gson:2.13.1'
 
+    implementation 'com.google.guava:guava:33.4.8-android'
 
     //Rx java 3
-    implementation 'io.reactivex.rxjava3:rxandroid:3.0.0'
-    implementation 'io.reactivex.rxjava3:rxjava:3.1.5'
+    implementation 'io.reactivex.rxjava3:rxandroid:3.0.2'
+    implementation 'io.reactivex.rxjava3:rxjava:3.1.11'
 
 
-    def lifecycle_version = '2.5.1'
+    def lifecycle_version = '2.9.2'
     // ViewModel
     implementation "androidx.lifecycle:lifecycle-viewmodel-ktx:$lifecycle_version"
     // LiveData
@@ -249,60 +271,59 @@ dependencies {
     implementation "androidx.lifecycle:lifecycle-reactivestreams-ktx:$lifecycle_version"
 
 
-
     // Navigation implementation
     implementation "androidx.navigation:navigation-fragment-ktx:$nav_version"
-    //2.3.5 updated to handle button reclicked
-    implementation "androidx.navigation:navigation-ui-ktx:$nav_version"         //2.3.5
+    implementation "androidx.navigation:navigation-ui-ktx:$nav_version"
     androidTestImplementation "androidx.navigation:navigation-testing:$nav_version"
     implementation "androidx.navigation:navigation-compose:$nav_version"
 
     //intuit lib for Screen sizes handling
-    implementation 'com.intuit.sdp:sdp-android:1.1.0'
-    implementation 'com.intuit.ssp:ssp-android:1.1.0'
+    implementation 'com.intuit.sdp:sdp-android:1.1.1'
+    implementation 'com.intuit.ssp:ssp-android:1.1.1'
 
-    implementation 'androidx.core:core-ktx:1.8.0'
+    implementation 'androidx.core:core-ktx:1.16.0'
 
     //Glide
-    implementation 'com.github.bumptech.glide:glide:4.13.2'
-    kapt 'com.github.bumptech.glide:compiler:4.13.2'
+    implementation 'com.github.bumptech.glide:glide:4.16.0'
+    kapt 'com.github.bumptech.glide:compiler:4.16.0'
 
     //Work Manger
-    def work_version = '2.7.1'
-    // Kotlin + coroutines
-    implementation "androidx.work:work-runtime-ktx:$work_version"
-    // optional - RxJava3 support
+    def work_version = '2.10.3'
+    implementation "androidx.work:work-runtime:$work_version"
     implementation "androidx.work:work-rxjava3:$work_version"
-    // Test helpers
     androidTestImplementation "androidx.work:work-testing:$work_version"
 
     //Android preferences
-    implementation "androidx.preference:preference-ktx:1.2.0"
+    implementation "androidx.preference:preference-ktx:1.2.1"
 
 
+    implementation 'com.jakewharton.timber:timber:5.0.1'
 
     //leak canary
-    debugImplementation 'com.squareup.leakcanary:leakcanary-android:2.9.1'
+    debugImplementation 'com.squareup.leakcanary:leakcanary-android:2.14'
 
 
-    def coroutines_version = '1.6.4'
+    def coroutines_version = '1.10.2'
     implementation "org.jetbrains.kotlinx:kotlinx-coroutines-android:$coroutines_version"
     implementation "org.jetbrains.kotlinx:kotlinx-coroutines-rx3:$coroutines_version"
+    implementation 'androidx.concurrent:concurrent-futures-ktx:1.3.0'
 
+    // preferance datastore
+    implementation('androidx.datastore:datastore-preferences:1.1.7')
+    implementation('androidx.datastore:datastore-preferences-rxjava3:1.1.7')
 
-    // Import the BoM for the Firebase platform
-    implementation platform('com.google.firebase:firebase-bom:30.3.2')
-    // Declare the dependency for the Firebase Authentication library
-    implementation('com.google.firebase:firebase-auth-ktx') {
+    implementation 'com.google.android.play:integrity:1.4.0'
+
+    implementation platform('com.google.firebase:firebase-bom:34.0.0')
+    implementation('com.google.firebase:firebase-auth') {
         exclude module: "play-services-safetynet"
     }
-    // Declare the dependency for the Cloud Firestore library
-    implementation 'com.google.firebase:firebase-firestore-ktx'
+    implementation 'com.google.firebase:firebase-firestore'
     // Declare the dependency for the App Check library
     implementation 'com.google.firebase:firebase-appcheck-playintegrity'
-    debugImplementation 'com.google.firebase:firebase-appcheck-debug:16.0.0'
+    debugImplementation("com.google.firebase:firebase-appcheck-debug")
+    implementation("com.google.firebase:firebase-crashlytics")
+    implementation("com.google.firebase:firebase-analytics")
+    implementation("com.google.firebase:firebase-perf")
 
-}
-repositories {
-    mavenCentral()
 }

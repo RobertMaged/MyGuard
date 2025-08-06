@@ -125,21 +125,21 @@ class SchedulesMainFragmentTest {
         }
 
 
-        assertThat(adapter.itemCount).isEqualTo(3)
-        assertThat(recycler?.adapter?.itemCount).isEqualTo(3)
+            assertThat(adapter.itemCount).isEqualTo(3)
+            assertThat(recycler?.adapter?.itemCount).isEqualTo(3)
 
-        onView(withId(R.id.schedule_check_recycler_view))
-            .check(matches(isCompletelyDisplayed()))
-            .check(matches(hasChildCount(3)))
+            onView(withId(R.id.schedule_check_recycler_view))
+                .check(matches(isCompletelyDisplayed()))
+                .check(matches(hasChildCount(3)))
 
-            .perform(
-                ViewActions.actionWithAssertions(
-                    RecyclerViewActions.actionOnItemAtPosition<_ScheduleAdapter.ScheduleHolder>(
-                        0,
-                        swipeLeft()
+                .perform(
+                    ViewActions.actionWithAssertions(
+                        RecyclerViewActions.actionOnItemAtPosition<_ScheduleAdapter.ScheduleHolder>(
+                            0,
+                            swipeLeft()
+                        )
                     )
                 )
-            )
 
 //        assertThat(adapter.itemCount).isEqualTo(2)
 //        assertThat(recycler?.adapter?.itemCount).isEqualTo(2)

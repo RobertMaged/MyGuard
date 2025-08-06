@@ -8,6 +8,7 @@ import com.rmsr.myguard.domain.entity.errors.InvalidSearchQueryException
 import com.rmsr.myguard.domain.repository.BreachRepository
 import com.rmsr.myguard.domain.repository.ErrorHandler
 import com.rmsr.myguard.domain.usecase.ValidateSearchQueryUseCase
+import com.rmsr.myguard.domain.utils.HistoryMode
 import com.rmsr.myguard.domain.utils.Validator
 import io.reactivex.rxjava3.core.Maybe
 import io.reactivex.rxjava3.core.MaybeObserver
@@ -18,7 +19,6 @@ class SearchForLeaksUseCase @Inject constructor(
     private val repository: BreachRepository,
     private val queryValidation: ValidateSearchQueryUseCase,
     private val errorHandler: ErrorHandler,
-
     ) {
     private val TAG = "Rob_SearchBreachUseCase"
     private val repositoryName: String = repository.javaClass.simpleName
@@ -76,9 +76,9 @@ class SearchForLeaksUseCase @Inject constructor(
      *
      * @see searchForLeaksIdsWrapped
      */
-    fun searchForLeaksIds(searchQuery: SearchQuery): Maybe<List<BreachId>> =
+    fun searchForLeaksIds(searchQuery: SearchQuery, historyMode : HistoryMode = HistoryMode.DEFAULT): Maybe<List<BreachId>> =
         validateSearchQuery(searchQuery).fold(
-            onSuccess = { query -> runWithErrorGuard { repository.searchForLeaksIds(query) } },
+            onSuccess = { query -> runWithErrorGuard { repository.searchForLeaksIds(query, historyMode) } },
             onFailure = { thr -> Maybe.error(thr) }
         )
 
@@ -96,9 +96,9 @@ class SearchForLeaksUseCase @Inject constructor(
      *
      * @see searchForLeaks
      */
-    fun searchForLeaksIdsWrapped(searchQuery: SearchQuery): Maybe<Result<List<BreachId>>> =
+    fun searchForLeaksIdsWrapped(searchQuery: SearchQuery, historyMode : HistoryMode = HistoryMode.DEFAULT): Maybe<Result<List<BreachId>>> =
         validateSearchQuery(searchQuery).fold(
-            onSuccess = { query -> runAndWrapResult { repository.searchForLeaksIds(query) } },
+            onSuccess = { query -> runAndWrapResult { repository.searchForLeaksIds(query, historyMode) } },
             onFailure = { thr -> Maybe.just(Result.failure(thr)) }
         )
 
@@ -112,14 +112,14 @@ class SearchForLeaksUseCase @Inject constructor(
             Validator.Valid -> Result.success(searchQuery)
         }
 
-    private inline fun <T> runWithErrorGuard(source: () -> Maybe<T>): Maybe<T> {
+    private inline fun <T: Any> runWithErrorGuard(source: () -> Maybe<T>): Maybe<T> {
         return source()
             .onErrorResumeNext {
                 Maybe.error(errorHandler.getError(it))
             }
     }
 
-    private inline fun <T> runAndWrapResult(source: () -> Maybe<T>): Maybe<Result<T>> {
+    private inline fun <T: Any> runAndWrapResult(source: () -> Maybe<T>): Maybe<Result<T>> {
         return source()
             .map {
                 Result.success(it)

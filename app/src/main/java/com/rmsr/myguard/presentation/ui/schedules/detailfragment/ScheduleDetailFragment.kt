@@ -10,16 +10,21 @@ import androidx.compose.ui.platform.ViewCompositionStrategy
 import androidx.fragment.app.Fragment
 import androidx.fragment.app.viewModels
 import androidx.navigation.fragment.navArgs
+import com.rmsr.myguard.analytics.AnalyticsEvent
+import com.rmsr.myguard.analytics.AnalyticsHelper
 import com.rmsr.myguard.presentation.ui.schedules.detailfragment.components.ScheduleDetailScreen
 import com.rmsr.myguard.presentation.ui.schedules.mainfragment.components.MyGuard
 import dagger.hilt.android.AndroidEntryPoint
+import javax.inject.Inject
 
 @AndroidEntryPoint
 class ScheduleDetailFragment : Fragment() {
 
     private val args by navArgs<ScheduleDetailFragmentArgs>()
-
     private val viewModel: ScheduleDetailViewModel by viewModels()
+
+    @Inject
+    lateinit var analyticsHelper: AnalyticsHelper
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
@@ -27,6 +32,17 @@ class ScheduleDetailFragment : Fragment() {
             RequestedLeaks.ALL_LEAKS.name -> viewModel.loadScheduleAllLeaks(args.scheduleId)
             RequestedLeaks.NEW_LEAKS.name -> viewModel.loadScheduleNewLeaks(args.scheduleId)
         }
+
+        analyticsHelper.logEvent(
+            AnalyticsEvent(
+                AnalyticsEvent.Types.SCREEN_VIEW,
+                listOf(
+                    AnalyticsEvent.Param(AnalyticsEvent.ParamKeys.SCREEN_NAME, "ScheduleLeaksDetails"),
+                    AnalyticsEvent.Param(AnalyticsEvent.ParamKeys.CONTENT_TYPE, args.detailType),
+                    AnalyticsEvent.Param(AnalyticsEvent.ParamKeys.ITEM_ID, args.scheduleId),
+                )
+            )
+        )
     }
 
     override fun onCreateView(

@@ -29,13 +29,13 @@ class FakeBreachDao(initBreaches: List<BreachEntity> = emptyList()) : BreachDao(
     }
 
     override fun deleteByName(breachName: String): Completable {
-        db.removeIf { it.leakName == breachName }
+        db.removeIf { it.leakName.equals(breachName, ignoreCase = true) }
         state.onNext(db.toList())
         return Completable.complete()
     }
 
     override fun getBreachById(breachId: Long): Maybe<BreachEntity> {
-        val breach = db.first { it.id == breachId }
+        val breach = db.firstOrNull { it.id == breachId } ?: return Maybe.empty()
         return Maybe.just(breach)
     }
 
@@ -45,12 +45,18 @@ class FakeBreachDao(initBreaches: List<BreachEntity> = emptyList()) : BreachDao(
     }
 
     override fun getBreachesByNames(breachesNames: List<String>): Maybe<List<BreachEntity>> {
-        val breaches = db.filter { it.leakName in breachesNames }
+        val lowerCaseNames = breachesNames.map { it.lowercase() }.toSet()
+        val breaches = db.filter { it.leakName.lowercase() in lowerCaseNames }
         return Maybe.just(breaches)
     }
 
+    fun getBreachByName(breachName: String): BreachEntity? {
+        return db.firstOrNull{ it.leakName.equals(breachName, ignoreCase = true) }
+    }
+
     override fun getBreachesIdsByNames(breachesNames: List<String>): Maybe<List<Long>> {
-        val breachesIds = db.filter { it.leakName in breachesNames }.map { it.id }
+        val lowerCaseNames = breachesNames.map { it.lowercase() }.toSet()
+        val breachesIds = db.filter { it.leakName.lowercase() in lowerCaseNames }.map { it.id }
         return Maybe.just(breachesIds)
     }
 

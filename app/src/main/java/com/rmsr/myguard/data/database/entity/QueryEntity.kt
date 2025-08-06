@@ -9,10 +9,8 @@ import androidx.room.PrimaryKey
 import com.rmsr.myguard.domain.entity.QueryType
 import java.util.*
 
-@Entity(
-    tableName = QueryEntity.SCHEMA.TABLE_NAME,
-    indices = [Index(value = [QueryEntity.SCHEMA.UUID], unique = true)]
-)
+@Entity(tableName = QueryEntity.SCHEMA.TABLE_NAME,
+    indices = [Index(value = [QueryEntity.SCHEMA.UUID], unique = true)])
 data class QueryEntity(
     @PrimaryKey(autoGenerate = true)
     @ColumnInfo(name = SCHEMA.ID)
@@ -22,10 +20,8 @@ data class QueryEntity(
     @ColumnInfo(name = SCHEMA.TYPE)
     val type: QueryType,
     @ColumnInfo(name = SCHEMA.UUID)
-    val uuid: UUID = UUID.nameUUIDFromBytes(
-        "$content$type".toLowerCase(Locale.current)
-            .toByteArray()
-    ),
+    val uuid: UUID = UUID.nameUUIDFromBytes("$content$type".toLowerCase(Locale.current)
+        .toByteArray()),
     @ColumnInfo(name = SCHEMA.HINT, defaultValue = "NULL")
     val hint: String? = null,
 ) {

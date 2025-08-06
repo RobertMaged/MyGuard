@@ -5,6 +5,11 @@ import com.rmsr.myguard.data.database.history_caching.HistoryEnabledStrategy
 import javax.inject.Qualifier
 
 
+@Retention(AnnotationRetention.RUNTIME)
+@Qualifier
+annotation class ApplicationScope
+
+
 /**
  * A Qualifier Used to make fields Injectable with [HistoryEnabledStrategy] class when needed.
  */

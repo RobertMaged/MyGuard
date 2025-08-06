@@ -1,19 +1,30 @@
 <?xml version="1.0" encoding="utf-8"?>
 <manifest xmlns:android="http://schemas.android.com/apk/res/android"
-    xmlns:tools="http://schemas.android.com/tools"
-    package="com.rmsr.myguard">
+    xmlns:tools="http://schemas.android.com/tools">
+
+    <uses-permission android:name="android.permission.INTERNET" />
+    <uses-permission android:name="android.permission.POST_NOTIFICATIONS" />
+    <uses-permission android:name="android.permission.FOREGROUND_SERVICE" />
+    <uses-permission android:name="android.permission.FOREGROUND_SERVICE_DATA_SYNC" />
+
+    <queries>
+        <!--    Support resolveActivity on android 11+, to insure device has a Contacts app.  -->
+        <intent>
+            <action android:name="android.intent.action.PICK" />
+            <data android:mimeType="vnd.android.cursor.dir/*" />
+        </intent>
+    </queries>
 
     <application
         android:name=".MyGuardApplication"
-        android:allowBackup="true"
+        android:networkSecurityConfig="@xml/network_security_config"
+        android:allowBackup="false"
+        android:dataExtractionRules="@xml/data_extraction_rules"
         android:icon="@mipmap/ic_launcher_binoculars"
         android:label="${appLabel}"
-        android:networkSecurityConfig="@xml/network_security_config"
         android:roundIcon="@mipmap/ic_launcher_round_binoculars"
         android:supportsRtl="true"
-        android:theme="@style/Theme.Myguard.SplashScreen"
-        android:usesCleartextTraffic="false"
-        tools:targetApi="n">
+        android:theme="@style/Theme.Myguard.SplashScreen">
 
         <activity
             android:name=".presentation.ui.MainActivity"
@@ -25,6 +36,15 @@
                 <category android:name="android.intent.category.LAUNCHER" />
             </intent-filter>
         </activity>
+
+        <receiver
+            android:name=".presentation.workers.NotificationActionReceiver"
+            android:enabled="true"
+            android:exported="false">
+            <intent-filter>
+                <action android:name="com.rmsr.myguard.presentation.workers.ActionReceiver.GOT_IT_ACTION" />
+            </intent-filter>
+        </receiver>
 
         <provider
             android:name="androidx.startup.InitializationProvider"
@@ -38,16 +58,10 @@
                 tools:node="remove" />
         </provider>
 
-        <receiver
-            android:name=".presentation.workers.NotificationActionReceiver"
-            android:enabled="true"
-            android:exported="false">
-            <intent-filter>
-                <action android:name="com.rmsr.myguard.presentation.workers.ActionReceiver.GOT_IT_ACTION" />
-            </intent-filter>
-        </receiver>
+        <service
+            android:name="androidx.work.impl.foreground.SystemForegroundService"
+            android:foregroundServiceType="dataSync"
+            tools:node="merge" />
     </application>
-
-    <uses-permission android:name="android.permission.INTERNET" />
 
 </manifest>

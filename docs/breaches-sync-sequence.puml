@@ -1,0 +1,40 @@
+@startuml
+'https://plantuml.com/sequence-diagram
+
+actor SyncManager as Syncer
+participant BreachRepository as repo
+participant BreachRemote as api
+participant AppStatePreferences as appState
+database BreachDao as dao
+
+Syncer -> repo ++ : sync
+repo -> repo ++ : refreshBreaches
+||15||
+repo -> appState : get last breaches sync
+repo <-- appState : Breaches State
+
+break if last sync was within the last N hours
+          repo --> repo : sync breaches completed
+end
+
+repo -> api : get latest breach
+repo <-- api : latest breach
+|||
+alt api breach AddedDate same as synced breach
+    repo --> repo : sync breaches completed
+else synced breach older than api latest
+    repo -> api : get all breaches
+    repo <-- api : all breaches
+    create dao
+    repo -> dao : upsert all breaches
+    repo <- dao : insert completed
+
+    repo --> repo : sync breaches completed
+    repo -> appState : update last recent breach name and added date
+    repo <-- appState : completed
+end
+deactivate repo
+
+Syncer <-- repo -- : sync completed
+
+@enduml

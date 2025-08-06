@@ -6,55 +6,39 @@ import com.rmsr.myguard.domain.entity.errors.AlreadyExistedRecordError
 import com.rmsr.myguard.domain.entity.errors.ErrorEntity
 import com.rmsr.myguard.domain.repository.ErrorHandler
 import retrofit2.HttpException
-import java.io.IOException
+import java.security.cert.CertificateException
 import javax.inject.Inject
 
 class ErrorHandleImpl @Inject constructor() : ErrorHandler {
+
     override fun getError(throwable: Throwable): ErrorEntity = when (throwable) {
         is ErrorEntity -> throwable
         is SQLiteConstraintException -> AlreadyExistedRecordError(
             throwable.message.orEmpty(),
             cause = throwable
         )
-        is LeaksApiError -> ErrorEntity.ApiError(
-            throwable.responseCode,
+        is LeaksApiError -> {
+            check(throwable !is LeaksApiError.NoLeaksFound){
+                "LeaksApiError.NoLeaksFound should not be handled by ErrorHandleImpl, " +
+                        "it should be handled by BreachesRepository"
+            }
+
+            ErrorEntity.Api.LeaksApiError(
+                throwable.responseCode,
+                throwable.message,
+                throwable.cause
+            )
+        }
+        is HttpException -> error("http exception should handled by interceptors")
+
+        is CertificateException -> ErrorEntity.NetworkError.UnsecureConnection(
             throwable.message.orEmpty(),
-            throwable.cause
+            cause = throwable
         )
-        is HttpException -> delegateHandlerByHost(throwable)
-        is IOException -> ErrorEntity.NoNetwork
 
         else -> ErrorEntity.UnKnownError(
-            throwable.message ?: "Unknown Error.",
+            throwable.message,
             throwable
         )
     }
-
-    private fun delegateHandlerByHost(
-        httpException: HttpException,
-        host: String? = httpException.response()?.raw()?.request()?.url()?.host(),
-    ): ErrorEntity.ApiError {
-        return when {
-
-            host?.contains(
-                "haveibeenpwned.com",
-                ignoreCase = true
-            ) == true -> LeaksApiError.handleResponse(httpException)
-                .let {
-                    ErrorEntity.ApiError(
-                        responseCode = it.responseCode,
-                        message = it.message.orEmpty(),
-                        cause = it.cause
-                    )
-                }
-            //                .contains("api.pwnedpasswords.com", ignoreCase = true)
-
-            else -> ErrorEntity.ApiError(
-                responseCode = httpException.code(),
-                message = httpException.message(), cause = httpException
-            )
-        }
-    }
-
-
 }

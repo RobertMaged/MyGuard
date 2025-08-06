@@ -156,7 +156,7 @@ fun ScheduleItemMainPart(
     ) {
 
         Surface(
-            modifier = Modifier.size(dimensionResource(id = R.dimen._40sdp)),
+            modifier = Modifier.size(dimensionResource(id = com.intuit.sdp.R.dimen._40sdp)),
             shape = CircleShape,
             color = Color.Gray.copy(0.4f)
         ) {
@@ -173,7 +173,7 @@ fun ScheduleItemMainPart(
         }
 
 
-        Spacer(modifier = Modifier.width(dimensionResource(id = R.dimen._8sdp)))
+        Spacer(modifier = Modifier.width(dimensionResource(id = com.intuit.sdp.R.dimen._8sdp)))
 
         Column(
             modifier = Modifier
@@ -188,7 +188,7 @@ fun ScheduleItemMainPart(
                 maxLines = 1,
             )
 
-            Spacer(modifier = Modifier.height(dimensionResource(id = R.dimen._4sdp)))
+            Spacer(modifier = Modifier.height(dimensionResource(id = com.intuit.sdp.R.dimen._4sdp)))
 
             CompositionLocalProvider(LocalContentAlpha provides ContentAlpha.medium) {
                 Text(
@@ -236,7 +236,7 @@ fun MessageCounterAndLastOneTime(
             )
         }
 
-        Spacer(modifier = Modifier.size(dimensionResource(R.dimen._2sdp)))
+        Spacer(modifier = Modifier.size(dimensionResource(com.intuit.sdp.R.dimen._2sdp)))
 
         if (messagesCount > 0)
         //fixme make text in box cause number.
@@ -268,7 +268,7 @@ fun MessageCounterAndLastOneTime(
 //                fontSize = MaterialTheme.typography.body2.fontSize
 //            )
         else
-            Spacer(modifier = Modifier.size(dimensionResource(id = R.dimen._20sdp)))
+            Spacer(modifier = Modifier.size(dimensionResource(id = com.intuit.sdp.R.dimen._20sdp)))
     }
 }
 
@@ -364,8 +364,8 @@ fun TextWithIconCardItem(
                 onClick(expandAction)
             }
             .padding(
-                vertical = dimensionResource(id = R.dimen._7sdp),
-                horizontal = dimensionResource(id = R.dimen._10sdp)
+                vertical = dimensionResource(id = com.intuit.sdp.R.dimen._7sdp),
+                horizontal = dimensionResource(id = com.intuit.sdp.R.dimen._10sdp)
             ),
         horizontalAlignment = Alignment.CenterHorizontally,
         verticalArrangement = Arrangement.SpaceAround
@@ -374,7 +374,7 @@ fun TextWithIconCardItem(
             imageVector = expandAction.actionIcon,
             contentDescription = expandAction.contentDescription
         )
-        Spacer(Modifier.height(dimensionResource(id = R.dimen._1sdp)))
+        Spacer(Modifier.height(dimensionResource(id = com.intuit.sdp.R.dimen._1sdp)))
         Text(text = expandAction.actionName)
     }
 }
@@ -388,7 +388,7 @@ fun ScheduleLazyList(
     onExpandNavigation: (ExpandAction, Schedule) -> Unit = { _, _ -> },
 ) {
 
-    LazyColumn(modifier = modifier.padding(top = dimensionResource(id = R.dimen._2sdp))) {
+    LazyColumn(modifier = modifier.padding(top = dimensionResource(id = com.intuit.sdp.R.dimen._2sdp))) {
 
         items(items = schedulesItemsState, key = { it.schedule.id }) { itemUiState ->
 

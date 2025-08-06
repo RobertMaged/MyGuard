@@ -18,7 +18,7 @@ import com.rmsr.myguard.utils.MyLog
 
 
 @Deprecated("")
-class NotificationReceiver : BroadcastReceiver() {
+class NotificationReceiver :BroadcastReceiver() {
 
 
     override fun onReceive(context: Context?, intent: Intent?) {
@@ -29,11 +29,9 @@ class NotificationReceiver : BroadcastReceiver() {
         val id = intent.getIntExtra("notification_id", 0)
         val notification = intent.getParcelableExtra<Notification>("notification") ?: return
 
-        MyLog.d(
-            TAG,
+        MyLog.d(TAG,
             "context and intent are safe, action is: ${intent.action}, and notificationId is: $id",
-            logThreadName = true
-        )
+            logThreadName = true)
 
         showNotification(context, id, notification)
 
@@ -54,11 +52,7 @@ class NotificationReceiver : BroadcastReceiver() {
 //    assert alarmManager != null;
 //    alarmManager.set(AlarmManager. ELAPSED_REALTIME_WAKEUP , futureInMillis , pendingIntent) ;
 
-    private fun showNotification(
-        context: Context,
-        notificationId: Int,
-        notification: Notification
-    ) {
+    private fun showNotification(context: Context, notificationId: Int, notification: Notification){
         MyLog.d(TAG, "Here is the notification coming.", logThreadName = true)
         NotificationManagerCompat.from(context).cancel(notificationId)
         NotificationManagerCompat.from(context).notify(notificationId, notification)
@@ -87,7 +81,7 @@ class NotificationReceiver : BroadcastReceiver() {
             .createPendingIntent()
 
         val notification = NotificationCompat.Builder(appContext, CHANNEL_ID)
-            .setSmallIcon(R.mipmap.ic_launcher_round_binoculars)
+            .setSmallIcon(R.drawable.ic_binoculars_notification)
 //            .setLargeIcon(BitmapFactory.decodeResource(appContext.resources, R.mipmap.ic_launcher_round_binoculars))
 //            .setBadgeIconType(NotificationCompat.BADGE_ICON_LARGE)
             .setContentTitle("MyGuard")
@@ -99,7 +93,7 @@ class NotificationReceiver : BroadcastReceiver() {
         NotificationManagerCompat.from(appContext).notify(472, notification.build())
     }
 
-    companion object {
+    companion object{
         private const val TAG = "Rob_NotificationReceiver"
         const val SHOW_NOTIFICATION =
             "com.rmsr.myguard.presentation.workers.SHOW_CHECK_NOTIFICATION"

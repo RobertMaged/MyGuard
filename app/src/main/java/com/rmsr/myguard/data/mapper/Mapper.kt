@@ -6,19 +6,19 @@ package com.rmsr.myguard.data.mapper
  * @see ReversibleMapper
  */
 
-interface Mapper<T, R> {
+interface Mapper<T, R>{
 
     /**
      * Map [T] by converting it to [R].
      * @param input source to convert of type [T].
      * @return input after converted to new [R].
      */
-    fun map(input: T): R
+    fun map(input: T) : R
 
     /**
      * Map [Iterable] collection of type [T] by converting it to [List] of [R].
      * @param input source to convert of type [Iterable]<[T]>.
      * @return input after converted to new [List]<[R]>.
      */
-    fun map(input: Iterable<T>): List<R> = input.map { this.map(it) }
+    fun map(input: Iterable<T>) : List<R> = input.map { this.map(it) }
 }

@@ -6,7 +6,6 @@ import android.net.Uri
 import android.provider.ContactsContract
 import android.util.Log
 import android.widget.Toast
-import androidx.core.content.ContentResolverCompat
 import androidx.core.database.getStringOrNull
 import androidx.lifecycle.LiveData
 import androidx.lifecycle.MutableLiveData
@@ -30,7 +29,13 @@ import com.rmsr.myguard.presentation.util.inToast
 import com.rmsr.myguard.utils.CoroutinesDispatchers
 import com.rmsr.myguard.utils.MyLog
 import dagger.hilt.android.lifecycle.HiltViewModel
-import kotlinx.coroutines.flow.*
+import kotlinx.coroutines.flow.MutableStateFlow
+import kotlinx.coroutines.flow.SharingStarted
+import kotlinx.coroutines.flow.StateFlow
+import kotlinx.coroutines.flow.distinctUntilChanged
+import kotlinx.coroutines.flow.map
+import kotlinx.coroutines.flow.stateIn
+import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
 import javax.inject.Inject
 
@@ -214,8 +219,8 @@ class AddScheduleViewModel @Inject constructor(
                 ContactsContract.CommonDataKinds.Phone.DISPLAY_NAME_PRIMARY
             )
 
-            val cursor = ContentResolverCompat.query(
-                resolver, uri, projection,
+            val cursor = resolver.query(
+                uri, projection,
                 null, null, null, null
             )
 

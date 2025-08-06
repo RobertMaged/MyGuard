@@ -31,8 +31,7 @@ class SessionWithRecordsMapper @Inject constructor() :
                     //check: may make error when retrieve correctedData.
                     sessionId = SessionId(entity.sessionId ?: -1)
                 ),
-                recordInfo = ScanRecord.RecordInfo(
-                    userNotified = entity.userNotified,
+                recordInfo = ScanRecord.RecordInfo(userNotified = entity.userNotified,
                     notifyTime = entity.notifyTime,
                     userAcknowledged = entity.userAcknowledged,
                     acknowledgeTime = entity.acknowledgeTime

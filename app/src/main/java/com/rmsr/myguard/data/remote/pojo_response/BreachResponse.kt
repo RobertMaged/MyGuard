@@ -1,6 +1,7 @@
 package com.rmsr.myguard.data.remote.pojo_response
 
 import com.google.gson.annotations.SerializedName
+import java.time.Instant
 
 
 data class BreachResponse @JvmOverloads constructor(
@@ -36,10 +37,16 @@ data class BreachResponse @JvmOverloads constructor(
 
     @SerializedName("IsFabricated") val isFabricated: Boolean = false,
 
+    /**
+     * The date and time (precision to the minute) the breach was added to the system in ISO 8601 format.
+     */
     @SerializedName("AddedDate") val addedDate: String = "NO Date",
 
     @SerializedName("IsVerified") val isVerified: Boolean = false,
 
     )
+
+internal val BreachResponse.addedDateInstant
+    get() = Instant.parse(this.addedDate)
 
 

@@ -70,7 +70,7 @@ class BreachEntityMapperTest {
 
     @Test
     fun `map valid BreachEntityList, return new breachList`() {
-        val entityList = List(5) {
+        val entityList = List(5){
             breachEntity.copy(leakName = "Test $it", logoPath = "Test Logo $it")
         }
         val mappedBreachList = breachMapper.map(entityList)
@@ -80,7 +80,7 @@ class BreachEntityMapperTest {
 
     @Test
     fun `map valid BreachEntityList, source should not changed, return new breachList`() {
-        val entityList = List(5) {
+        val entityList = List(5){
             breachEntity.copy(leakName = "Test $it", logoPath = "Test Logo $it")
         }
         val oldEntityList = entityList.map { it.copy() }
@@ -109,11 +109,9 @@ class BreachEntityMapperTest {
 
     @Test
     fun `mapReversed() map valid BreachList, return new breachEntityList`() {
-        val breachList = List(5) {
-            breach.copy(
-                title = "Test $it",
-                metadata = breach.metadata.copy(logoUrl = "Test Logo $it")
-            )
+        val breachList = List(5){
+            breach.copy(title = "Test $it",
+                metadata = breach.metadata.copy(logoUrl = "Test Logo $it"))
         }
 
         val mappedBreachList = breachMapper.mapReversed(breachList)
@@ -123,11 +121,9 @@ class BreachEntityMapperTest {
 
     @Test
     fun `mapReversed() map valid BreachList, source should not changed, return new breachEntityList`() {
-        val breachList = List(5) {
-            breach.copy(
-                title = "Test $it",
-                metadata = breach.metadata.copy(logoUrl = "Test Logo $it")
-            )
+        val breachList = List(5){
+            breach.copy(title = "Test $it",
+                metadata = breach.metadata.copy(logoUrl = "Test Logo $it"))
         }
 
         val oldBreachList = breachList.map { it.copy() }

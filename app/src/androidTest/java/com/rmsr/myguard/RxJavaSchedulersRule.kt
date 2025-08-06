@@ -9,9 +9,9 @@ import org.junit.rules.TestRule
 import org.junit.rules.TestWatcher
 import org.junit.runner.Description
 
-class RxJavaSchedulersRule(
+class RxJavaSchedulersRule (
     private val scheduler: Scheduler = Schedulers.trampoline()
-) : TestWatcher() {
+        ) : TestWatcher() {
     override fun starting(description: Description?) {
         RxJavaPlugins.setInitComputationSchedulerHandler { scheduler }
         RxJavaPlugins.setInitIoSchedulerHandler { scheduler }

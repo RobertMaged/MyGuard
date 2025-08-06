@@ -12,14 +12,26 @@ import com.rmsr.myguard.domain.entity.SearchQuery
 import com.rmsr.myguard.domain.entity.errors.InvalidSearchQueryException
 import com.rmsr.myguard.domain.usecase.breaches.SearchForLeaksUseCase
 import com.rmsr.myguard.domain.usecase.breaches.SortBreachesUseCase
-import com.rmsr.myguard.presentation.util.*
-import com.rmsr.myguard.utils.MyLog
+import com.rmsr.myguard.presentation.util.BreachSortType
+import com.rmsr.myguard.presentation.util.UiText
+import com.rmsr.myguard.presentation.util.UserCommunicate
+import com.rmsr.myguard.presentation.util.dynamicString
+import com.rmsr.myguard.presentation.util.inToast
+import com.rmsr.myguard.presentation.util.resourceString
 import dagger.hilt.android.lifecycle.HiltViewModel
 import io.reactivex.rxjava3.core.Maybe
 import io.reactivex.rxjava3.core.MaybeObserver
 import io.reactivex.rxjava3.disposables.CompositeDisposable
 import io.reactivex.rxjava3.disposables.Disposable
-import kotlinx.coroutines.flow.*
+import kotlinx.coroutines.flow.MutableStateFlow
+import kotlinx.coroutines.flow.SharingStarted
+import kotlinx.coroutines.flow.StateFlow
+import kotlinx.coroutines.flow.distinctUntilChanged
+import kotlinx.coroutines.flow.map
+import kotlinx.coroutines.flow.onEach
+import kotlinx.coroutines.flow.stateIn
+import kotlinx.coroutines.flow.update
+import timber.log.Timber
 import java.time.format.DateTimeFormatter
 import javax.inject.Inject
 
@@ -82,7 +94,7 @@ class HomeViewModel @Inject constructor(
         viewModelState
             .map { it.toUiState() }
             .distinctUntilChanged()
-            .onEach { MyLog.d(TAG, "ui state: $it") }
+            .onEach { Timber.tag(TAG).d("ui state: $it") }
             .stateIn(viewModelScope, SharingStarted.Eagerly, viewModelState.value.toUiState())
     }
 
@@ -90,7 +102,7 @@ class HomeViewModel @Inject constructor(
         viewModelState
             .map { it.toComponentsState() }
             .distinctUntilChanged()
-            .onEach { MyLog.d(TAG, "ui state: $it") }
+            .onEach { Timber.tag(TAG).d("ui state: $it") }
             .stateIn(
                 viewModelScope,
                 SharingStarted.Eagerly,
@@ -132,6 +144,7 @@ class HomeViewModel @Inject constructor(
 
 
             override fun onError(error: Throwable) {
+                Timber.tag(TAG).e(error, "Error while searching for leaks.")
                 val errorToast = dynamicString(error.message ?: "Unknown error happened").inToast()
                 viewModelState.update { prev ->
                     prev.copy(

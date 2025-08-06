@@ -1,14 +1,30 @@
 package com.rmsr.myguard.di
 
-import com.rmsr.myguard.data.preferences.SettingsImpl
-import com.rmsr.myguard.data.repository.*
-import com.rmsr.myguard.domain.repository.*
+import com.rmsr.myguard.data.repository.BreachRepositoryImpl
+import com.rmsr.myguard.data.repository.ErrorHandleImpl
+import com.rmsr.myguard.data.repository.PasswordRepositoryImpl
+import com.rmsr.myguard.data.repository.ScanRecordsRepositoryImpl
+import com.rmsr.myguard.data.repository.ScheduleRepositoryImpl
+import com.rmsr.myguard.data.repository.SessionRepositoryImpl
+import com.rmsr.myguard.data.repository._HistoryRepositoryImpl
+import com.rmsr.myguard.domain.repository.BreachRepository
+import com.rmsr.myguard.domain.repository.ErrorHandler
+import com.rmsr.myguard.domain.repository.PasswordRepository
+import com.rmsr.myguard.domain.repository.ScanRecordsRepository
+import com.rmsr.myguard.domain.repository.ScheduleRetrieveRepo
+import com.rmsr.myguard.domain.repository.ScheduleWriteRepo
+import com.rmsr.myguard.domain.repository.SessionRepository
+import com.rmsr.myguard.domain.repository._HistoryRepository
+import com.rmsr.myguard.domain.repository._ScheduleLeaks
+import com.rmsr.myguard.domain.repository._SessionLeaks
+import com.rmsr.myguard.domain.utils.Syncable
 import com.rmsr.myguard.utils.CoroutinesDispatchers
 import com.rmsr.myguard.utils.RxSchedulers
 import dagger.Binds
 import dagger.Module
 import dagger.hilt.InstallIn
 import dagger.hilt.components.SingletonComponent
+import dagger.multibindings.IntoSet
 import io.reactivex.rxjava3.android.schedulers.AndroidSchedulers
 import io.reactivex.rxjava3.core.Scheduler
 import io.reactivex.rxjava3.schedulers.Schedulers
@@ -27,6 +43,13 @@ abstract class RepositoryModule {
     abstract fun provideBreachRepository(
         breachRepositoryImpl: BreachRepositoryImpl,
     ): BreachRepository
+
+    @Binds
+    @Singleton
+    @IntoSet
+    abstract fun provideBreachRepositorySyncable(
+        breachRepository: BreachRepository,
+    ): Syncable
 
     @Binds
     @Singleton
@@ -70,12 +93,6 @@ abstract class RepositoryModule {
     abstract fun provideScanRecordRepository(
         ScanRecordRepositoryImpl: ScanRecordsRepositoryImpl,
     ): ScanRecordsRepository
-
-    @Binds
-    @Singleton
-    abstract fun provideSettingsImpl(
-        settingsImpl: SettingsImpl,
-    ): Settings
 
     @Binds
     @Singleton

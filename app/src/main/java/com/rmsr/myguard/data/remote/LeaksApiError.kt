@@ -1,19 +1,12 @@
 package com.rmsr.myguard.data.remote
 
-import com.rmsr.myguard.utils.MyLog
-import retrofit2.HttpException
+import timber.log.Timber
 
 /*
     200	Ok — everything worked and there's a string array of pwned sites for the account
     */
 sealed class LeaksApiError(val responseCode: Int, message: String, cause: Throwable?) :
     RuntimeException(message, cause) {
-
-
-    init {
-        //because msg is not final, null value must be checked.
-        MyLog.w("Rob_LeakApiError", message, cause)
-    }
 
     //    400	Bad request — the account does not comply with an acceptable format (i.e. it's an empty string)
     class BadRequest(
@@ -28,6 +21,11 @@ sealed class LeaksApiError(val responseCode: Int, message: String, cause: Throwa
         msg: String = "either no API key was provided or it wasn't valid.",
         cause: Throwable?,
     ) : LeaksApiError(code, msg, cause)
+    {
+        init {
+            Timber.e(this, msg)
+        }
+    }
 
     //    403	Forbidden — no user agent has been specified in the request
     class Forbidden(
@@ -57,34 +55,4 @@ sealed class LeaksApiError(val responseCode: Int, message: String, cause: Throwa
     class UnExpectedResponse(code: Int, msg: String, cause: Throwable?) :
         LeaksApiError(code, msg, cause)
 
-
-    companion object {
-        fun handleResponse(throwable: HttpException): LeaksApiError =
-            when (throwable.code()) {
-                200 -> throw NotImplementedError(throwable.message ?: "Should not pass here!!")
-                400 -> BadRequest(cause = throwable)
-                401 -> Unauthorised(
-                    msg = throwable.message().takeIf { it.isNotBlank() }
-                        ?: "either no API key was provided or it wasn't valid.",
-                    cause = throwable)
-                403 -> Forbidden(cause = throwable)
-                404 -> NoLeaksFound(cause = throwable)
-                503 -> ServiceUnavailable(
-                    msg = throwable.message().orEmpty(),
-                    cause = throwable
-                )
-
-                429 -> {
-                    val retryAfter =
-                        throwable.response()?.headers()?.get("retry-after")?.toIntOrNull() ?: 2
-
-                    TooManyRequests(cause = throwable, waitMilliSeconds = retryAfter * 1000)
-                }
-
-                else -> UnExpectedResponse(
-                    throwable.code(),
-                    throwable.message().orEmpty(), cause = throwable
-                )
-            }
-    }
 }
